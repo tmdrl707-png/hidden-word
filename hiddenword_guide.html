@@ -714,7 +714,7 @@ function MSCENES() {
     html: `<div class="mv-h" id="t7h" data-in="up">출제자의 점수는?</div>
       <div class="qc7 f7" id="qc7" data-in="pop">출제자 = <b>3</b> − 맞히는 친구들의 평균 점수</div>
       <div class="tri7" style="top:340px">${cases7.map(([t, a, p], i) => `<div class="t7" id="t7_${i}" data-in="up" style="height:230px;padding-top:40px"><b style="font-size:34px">${t}</b><small>${a}</small><span class="p7" id="p7_${i}" data-in="pop">+${p}</span></div>`).join('')}</div>`,
-    cues: [{ t: 0.1, a: '#t7h' }, { t: 0.4, a: '#qc7', s: '출제자 점수 = <b>3 − 친구들 평균 점수</b> (반올림, 최고 3점)' },
+    cues: [{ t: 0.1, a: '#t7h' }, { t: 0.4, a: '#qc7', s: '출제자 점수 = <b>3 − 친구들 평균 점수</b> (소수점까지, 최고 3점)' },
       { t: 3.0, a: '#t7_0', fx: 'pop' }, { t: 3.6, a: '#p7_0', fx: 'thud', s: '모두 1번째에 맞히면 친구들은 3점씩 → 출제자 <b>0점</b>' },
       { t: 6.0, a: '#t7_1', fx: 'pop' }, { t: 6.6, a: '#p7_1', fx: 'ding', s: '반쯤 헷갈리면 → 출제자 <b>1~2점</b>' },
       { t: 9.0, a: '#t7_2', fx: 'pop' }, { t: 9.6, a: '#p7_2', fx: 'tada', s: '아무도 못 맞히면 → 출제자 <b>3점</b> (친구 최고 점수와 같아요)' },

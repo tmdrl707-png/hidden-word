@@ -590,7 +590,7 @@ body.demo{padding-top:48px}
      30초 안에 힌트를 못 내거나 7개 안에 못 채우면 출제자 탈락(0점) → 나머지는 그때까지 나온 힌트로 맞히기
    - 나머지 전원이 휴대폰으로 정답 1개씩, 기회는 3번: 1번째 3점 · 2번째 2점 · 3번째 1점
      틀리면 내 답과 히든 워드의 유사도가 내 휴대폰에 떠서 다음 시도의 힌트가 됨
-   - 출제자: 3 − (맞히는 친구들의 평균 점수), 반올림 · 0~3점 (친구 한 명이 얻을 수 있는 최고 점수가 상한)
+   - 출제자: 3 − (맞히는 친구들의 평균 점수) (소수점 둘째 자리까지, 반올림 안 함 · 0~3점) (친구 한 명이 얻을 수 있는 최고 점수가 상한)
    - 차례가 끝나면 히든 워드와 모든 힌트·점수, 오답 모음 공개 (선생님이 비슷한 말을 정답으로 인정 가능)
    ===================================================================== */
 // Firebase 설정값 (기존 마피아 게임과 같은 프로젝트 · 데이터는 hiddenword/ 아래에만 저장)
@@ -613,10 +613,10 @@ const STAGES = 3, PASS = 95;
 // 힌트 성공 조건 (투트랙): 95% 이상 1개 또는 90% 이상 3개
 const PASS2 = 90, PASS2N = 3;
 const stagePts = st => Math.max(1, 4 - st);   // 1번째 시도 3점, 2번째 2점, 3번째 1점
-// 출제자 점수 = 3 − 맞히는 친구들의 평균 점수 (반올림, 0~3)
+// 출제자 점수 = 3 − 맞히는 친구들의 평균 점수 (소수점 점수, 0~3)
 // 모두 1번째에 맞히면 0점, 아무도 못 맞히면 3점. 상한 3 = 친구 한 명이 얻을 수 있는 최고 점수
 const Q_MAX = stagePts(1);
-const qScore = (ok, elig) => { if (!elig) return 0; const sum = Object.values(ok || {}).reduce((a, st) => a + stagePts(st), 0); return Math.max(0, Math.min(Q_MAX, Math.round(Q_MAX - sum / elig))); };
+const qScore = (ok, elig) => { if (!elig) return 0; const sum = Object.values(ok || {}).reduce((a, st) => a + stagePts(st), 0); return Math.max(0, Math.min(Q_MAX, Math.round((Q_MAX - sum / elig) * 100) / 100)); };
 
 /* ---------------- DB (Firebase 또는 로컬 테스트) ---------------- */
 const clean = v => (v === undefined ? null : JSON.parse(JSON.stringify(v)));
@@ -1051,7 +1051,7 @@ function MSCENES() {
     html: `<div class="mv-h" id="t7h" data-in="up">출제자의 점수는?</div>
       <div class="qc7 f7" id="qc7" data-in="pop">출제자 = <b>3</b> − 맞히는 친구들의 평균 점수</div>
       <div class="tri7" style="top:340px">${cases7.map(([t, a, p], i) => `<div class="t7" id="t7_${i}" data-in="up" style="height:230px;padding-top:40px"><b style="font-size:34px">${t}</b><small>${a}</small><span class="p7" id="p7_${i}" data-in="pop">+${p}</span></div>`).join('')}</div>`,
-    cues: [{ t: 0.1, a: '#t7h' }, { t: 0.4, a: '#qc7', s: '출제자 점수 = <b>3 − 친구들 평균 점수</b> (반올림, 최고 3점)' },
+    cues: [{ t: 0.1, a: '#t7h' }, { t: 0.4, a: '#qc7', s: '출제자 점수 = <b>3 − 친구들 평균 점수</b> (소수점까지, 최고 3점)' },
       { t: 3.0, a: '#t7_0', fx: 'pop' }, { t: 3.6, a: '#p7_0', fx: 'thud', s: '모두 1번째에 맞히면 친구들은 3점씩 → 출제자 <b>0점</b>' },
       { t: 6.0, a: '#t7_1', fx: 'pop' }, { t: 6.6, a: '#p7_1', fx: 'ding', s: '반쯤 헷갈리면 → 출제자 <b>1~2점</b>' },
       { t: 9.0, a: '#t7_2', fx: 'pop' }, { t: 9.6, a: '#p7_2', fx: 'tada', s: '아무도 못 맞히면 → 출제자 <b>3점</b> (친구 최고 점수와 같아요)' },
@@ -1246,7 +1246,7 @@ function revealUpdates(n, accExtra) {
   const T = TT(n); const r = turnResult(n, accExtra); const total = Object.assign({}, (S.pub && S.pub.total) || {});
   for (const id of sortedIds()) total[id] = (T.base || {})[id] || 0;
   for (const id in r.ok) total[id] = (total[id] || 0) + stagePts(r.ok[id]);
-  if (T.q) total[T.q] = (total[T.q] || 0) + r.bonus;
+  if (T.q) total[T.q] = Math.round(((total[T.q] || 0) + r.bonus) * 100) / 100;
   const up = {};
   up['pub/total'] = total;
   up[`pub/t/t${n}/fin`] = { ok: r.ok, n: r.okN, elig: r.elig, bonus: r.bonus, first: r.first, hres: TT(n).hres || null, tries: (S.meta && S.meta.st) || 0, wrong: r.wrong, acc: r.acc, word: HT(n).word, all: hintsOf(n).map(h => ({ w: h.w, s: h.s, st: h.st, i: h.i })), auto: !!HT(n).auto };
@@ -1520,7 +1520,7 @@ const Stats = {
       for (const id of ids) { const p = per[id]; PR.push([gid, d, N(id), PL[id].bot ? 'O' : '', PL[id].rank, PL[id].total, p.ok, p.s1, p.s2, p.s3, p.gp, p.qn, p.qp, p.blank]); }
     }
     const HELP = [['항목', '뜻'], ['맞히기 점수', '1번째 시도에 맞히면 3점, 2번째 2점, 3번째 1점 (한 출제자에 기회 3번, 시도마다 답 1개)'], ['힌트 결과', `성공(95%) = 95% 이상 1개, 성공(90%×3) = 90% 이상 3개. 힌트 하나에 정해진 시간(기본 30초)을 넘기면 탈락(시간 초과), 최대 개수(기본 7)까지 못 채우면 탈락(7개 실패) → 출제자 0점, 나머지는 그때까지 나온 힌트로 맞히기`],
-      ['출제 점수', '힌트에 성공했을 때만: 3 − (맞히는 친구들의 평균 점수)를 반올림 (0~3점). 모두 1번째에 맞히면 0점, 아무도 못 맞히면 3점']
+      ['출제 점수', '힌트에 성공했을 때만: 3 − (맞히는 친구들의 평균 점수) (소수점 둘째 자리까지, 0~3점). 모두 1번째에 맞히면 0점, 아무도 못 맞히면 3점']
       ['유사도(정답 제출)', '틀린 답과 히든 워드의 AI 유사도. 게임 중 그 학생 휴대폰에만 보여 다음 시도의 힌트가 됨'],
       ['첫 95% 힌트 번호', '그 차례에서 처음으로 95% 이상이 나온 힌트가 몇 번째 힌트였는지'], ['미끼 힌트', '유사도 50% 미만 힌트 수. 방송의 ‘우비-소설(5%)’처럼 일부러 헷갈리게 낸 힌트일 수 있음'],
       ['최고 힌트', '그 차례에서 가장 높은 점수를 받은 힌트'], ['자동 선택', '출제자가 시간 안에 고르지 않아 봉투에서 무작위로 고른 경우'], ['못 낸 답', '답을 낼 수 있었던 차에 아무것도 내지 않은 횟수'], ['인정한 다른 답', '선생님이 히든 워드와 같은 말로 인정한 답']];
@@ -1783,14 +1783,20 @@ function leaveRoom() {
    ===================================================================== */
 // 🧪 AI 단어 점수 시험실: 게임 없이 기준 단어와 여러 단어의 점수를 바로 확인 (휴대폰에서도)
 function renderAiLab(msg) {
-  App.mode = 'lab'; document.body.className = ''; const c = AI.get(); const L = App.lab || (App.lab = { h: '소방관', ws: '물, 소방차, 불, 사다리, 연필', rows: [] });
-  $('#app').innerHTML = `<div class="E lab">
+  let host = $('#app');
+  if (App.labOv) { host = $('#labOv'); if (!host) { host = document.createElement('div'); host.id = 'labOv'; host.style.cssText = 'position:fixed;inset:0;z-index:9000;overflow:auto;background:var(--paper)'; document.body.appendChild(host); } }
+  else { App.mode = 'lab'; document.body.className = ''; }
+  const c = AI.get(); const L = App.lab || (App.lab = { h: '소방관', ws: '물, 소방차, 불, 사다리, 연필', rows: [] });
+  host.innerHTML = `<div class="E lab">
     <div class="E-hero"><h1 class="E-title" style="font-size:34px">🧪 AI 단어 <span>시험실</span></h1><p>게임 없이 Gemini 점수를 단어별로 확인해요.<br>세 기준(의미·문맥·관계)과 최종 점수가 나와요.</p></div>
     <section class="E-card">
       <label>Gemini API 키<input id="labKey" type="password" autocomplete="off" placeholder="${c.key ? '이 기기에 저장된 키 있음' : 'AIza…'}"></label>
       <label>모델 (비우면 자동)<input id="labModel" autocomplete="off" value="${esc(c.model || '')}" placeholder="예: gemini-4-hydrogen"></label>
       <label>기준 단어 (히든 워드)<input id="labH" maxlength="12" value="${esc(L.h)}"></label>
-      <label>비교할 단어들 (쉼표로 구분, 최대 15개)<textarea id="labW" rows="3">${esc(L.ws)}</textarea></label>
+      <label>게임 단어 목록에서 고르기 <small class="muted">(${POOL.length}개)</small><select id="labPick"><option value="">직접 입력</option>${POOL.map(w => `<option value="${esc(w)}"${w === L.h ? ' selected' : ''}>${esc(w)}${BOTDATA[w] ? ' ★' : ''}</option>`).join('')}</select></label>
+      <label>비교할 단어들 (쉼표로 구분, 최대 20개)<textarea id="labW" rows="3">${esc(L.ws)}</textarea></label>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin:4px 0 8px"><button class="btn ghost" data-a="labrand">🎲 목록에서 랜덤 8개</button><button class="btn ghost" data-a="labrel">★ 연관 단어 넣기</button><button class="btn ghost" data-a="labclr">지우기</button></div>
+      <details style="margin-bottom:10px"${L.open ? ' open' : ''}><summary style="cursor:pointer;font-weight:800">게임 단어 목록 전체 (눌러서 추가)</summary><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${POOL.map(w => `<button class="btn ghost" style="padding:4px 10px;font-size:14px" data-a="labadd" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div><p class="tip" style="margin-top:6px">★ = 연관 단어 표가 있는 단어</p></details>
       <button class="btn big grape" data-a="labgo">점수 매기기</button>
       <p class="err" id="labMsg">${esc(msg || '')}</p>
     </section>
@@ -1801,9 +1807,20 @@ function renderAiLab(msg) {
     <button class="btn ghost" data-a="home">← 처음 화면</button>
   </div>`;
 }
+document.addEventListener('change', e => { if (e.target && e.target.id === 'labPick') labAct('labsel', e.target); });
+function labSync() { const L = App.lab || (App.lab = { h: '', ws: '', rows: [] }); if ($('#labH')) L.h = $('#labH').value.trim(); if ($('#labW')) L.ws = $('#labW').value; return L; }
+function labAct(a, el) {
+  const L = labSync(); const cur = () => L.ws.split(/[,\s，、]+/).map(normW).filter(Boolean);
+  if (a === 'labsel') { if (el.value) L.h = el.value; }
+  else if (a === 'labadd') { L.open = true; const w = el.dataset.w; if (!cur().includes(w)) L.ws = (L.ws.trim() ? L.ws.trim().replace(/[,，]$/, '') + ', ' : '') + w; }
+  else if (a === 'labrand') L.ws = shuffle(POOL.filter(w => w !== normW(L.h))).slice(0, 8).join(', ');
+  else if (a === 'labrel') { const r = BOTDATA[normW(L.h)]; if (!r) return renderAiLab('이 단어는 연관 단어 표가 없어요. ★ 표시 단어를 골라 보세요.'); L.ws = r.map(x => x[0]).join(', '); }
+  else if (a === 'labclr') L.ws = '';
+  renderAiLab('');
+}
 async function aiLabRun() {
   const key = ($('#labKey').value || '').trim() || AI.get().key; const h = normW($('#labH').value); const raw = $('#labW').value;
-  const ws = [...new Set(raw.split(/[,\s，、]+/).map(normW).filter(Boolean))].slice(0, 15);
+  const ws = [...new Set(raw.split(/[,\s，、]+/).map(normW).filter(Boolean))].slice(0, 20);
   App.lab = { h: $('#labH').value.trim(), ws: raw, rows: [] };
   if (!key) return renderAiLab('API 키를 넣어 주세요.');
   if (!h || !ws.length) return renderAiLab('기준 단어와 비교할 단어를 넣어 주세요.');
@@ -1962,6 +1979,7 @@ function lobbyHTML() {
     </div>
     <footer class="T-ctrl">
       <button data-a="slides">📖 규칙 설명</button>
+      <button data-a="labopen">🧪 단어 유사도</button>
       ${App.demo ? '' : '<button data-a="trydemo">🤖 혼자 체험</button>'}
       ${App.demo || DB.mode !== 'local' ? '' : '<button data-a="bot" data-n="1">봇 +1</button><button data-a="bot" data-n="fill">20명까지 봇</button><button data-a="bot" data-n="max">30명까지</button><button data-a="botclear">봇 지우기</button>'}
       <span class="grow"></span>
@@ -2263,6 +2281,9 @@ async function onAction(a, el) {
   if (a === 'resume') return teacherResume();
   if (a === 'ailab') { if ($('#inPw') && $('#inPw').value !== TEACHER_PW) return alert('비밀번호를 먼저 입력하세요.'); history.replaceState(null, '', location.pathname + '?ai'); return renderAiLab(); }
   if (a === 'labgo') return aiLabRun();
+  if (a === 'labopen') { App.labOv = true; return renderAiLab(); }
+  if (a === 'labclose') { App.labOv = false; const o = $('#labOv'); if (o) o.remove(); return; }
+  if (/^lab(add|rand|rel|clr)$/.test(a)) return labAct(a, el);
   if (a === 'stats') { if ($('#inPw').value !== TEACHER_PW) return alert('비밀번호가 맞지 않아요.'); return Stats.download(); }
   if (a === 'home') { if (App.mode !== 'lab') leaveRoom(); history.replaceState(null, '', location.pathname); return renderEntry(); }
   if (App.demo) {
