@@ -304,6 +304,192 @@ body.tv{overflow:hidden}
 .ptbl span{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:6px 20px;text-align:center;font-size:30px;line-height:1.25}
 .ptbl span b{display:block;font-family:var(--fd);font-weight:400;font-size:50px;color:var(--grape)}
 
+/* ---------- 규칙 설명 모션그래픽 ---------- */
+.mv-ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;background:rgba(20,16,40,.82)}
+.mv{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;overflow:hidden;border:5px solid var(--ink);border-radius:30px;cursor:pointer;user-select:none;-webkit-user-select:none;
+  background:radial-gradient(ellipse at 50% 35%,#FFFFFF 0%,#F3EEFF 55%,#E3D8FF 100%)}
+.mv::before{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(33,28,59,.13) 1.3px,transparent 1.4px);background-size:28px 28px;pointer-events:none}
+.mv-stage,.mv-scene{position:absolute;inset:0}
+.mv-scene>*{position:absolute}
+.mv [data-in]{opacity:0}
+.mv [data-in].in{opacity:1}
+.mv [data-in=pop].in{animation:mvPop .6s cubic-bezier(.2,1.6,.4,1) both}
+.mv [data-in=drop].in{animation:mvDrop .7s cubic-bezier(.2,1.4,.4,1) both}
+.mv [data-in=up].in{animation:mvUp .55s cubic-bezier(.2,1.2,.4,1) both}
+.mv [data-in=fade].in{animation:mvFade .5s both}
+.mv [data-in=fly].in{animation:mvFly .8s cubic-bezier(.2,1.3,.4,1) both}
+.mv [data-in=stamp].in{animation:mvStamp .45s cubic-bezier(.3,1.8,.5,1) both}
+.mv.paused *,.mv.paused *::before,.mv.paused *::after{animation-play-state:paused!important}
+@keyframes mvPop{0%{opacity:0;transform:scale(.2)}100%{opacity:1;transform:none}}
+@keyframes mvDrop{0%{opacity:0;transform:translateY(-260px) rotate(-8deg)}100%{opacity:1;transform:none}}
+@keyframes mvUp{0%{opacity:0;transform:translateY(60px)}100%{opacity:1;transform:none}}
+@keyframes mvFade{0%{opacity:0}100%{opacity:1}}
+@keyframes mvFly{0%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3) rotate(25deg)}100%{opacity:1;transform:none}}
+@keyframes mvStamp{0%{opacity:0;transform:scale(3) rotate(-12deg)}100%{opacity:1;transform:rotate(-6deg)}}
+@keyframes mvFlip{0%{transform:rotateY(0)}50%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+@keyframes mvBob{50%{transform:translateY(-14px)}}
+@keyframes mvGlow{0%,100%{filter:drop-shadow(0 0 0 #FFC94A)}50%{filter:drop-shadow(0 0 26px #FFC94A)}}
+@keyframes mvRise{0%{transform:translateY(40px);opacity:0}20%{opacity:.5}100%{transform:translateY(-960px);opacity:0}}
+@keyframes mvSub{0%{opacity:0;transform:translateY(18px)}100%{opacity:1;transform:none}}
+@keyframes mvShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+@keyframes mvPlus{0%{opacity:0;transform:translateY(10px) scale(.5)}30%{opacity:1;transform:translateY(-10px) scale(1.2)}100%{opacity:0;transform:translateY(-70px)}}
+@keyframes mvRing{from{stroke-dashoffset:0}to{stroke-dashoffset:314}}
+.mv-sub{position:absolute;left:0;right:0;bottom:46px;text-align:center;pointer-events:none;z-index:5}
+.mv-sub span{display:inline-block;max-width:1380px;background:rgba(33,28,59,.92);color:#fff;font-size:40px;font-weight:800;line-height:1.35;padding:12px 30px;border-radius:18px;opacity:0}
+.mv-sub.on span{opacity:1}.mv-sub span.nw{animation:mvSub .35s both}
+.mv-sub b{color:#FFC94A}.mv-sub small{font-size:30px;opacity:.85}
+.mv-top{position:absolute;left:24px;right:24px;top:18px;display:flex;align-items:center;gap:10px;z-index:6}
+.mv-top .grow{flex:1}
+.mv-nm{font-size:22px;font-weight:800;color:var(--muted)}.mv-nm b{color:var(--grape2)}.mv-nm span{background:var(--ink);color:#fff;border-radius:999px;padding:1px 12px;margin:0 6px;font-size:18px}
+.mv-top button{width:58px;height:50px;border:3px solid var(--ink);border-radius:14px;background:#fff;font-size:24px;box-shadow:3px 3px 0 var(--ink)}
+.mv-prog{position:absolute;left:30px;right:30px;bottom:14px;height:16px;display:flex;gap:6px;z-index:6}
+.mv-prog i{flex:1;background:rgba(33,28,59,.18);border-radius:8px;overflow:hidden;cursor:pointer}
+.mv-prog i b{display:block;height:100%;background:var(--grape);width:0}
+.mv-pause{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:140px;background:rgba(33,28,59,.75);color:#fff;border-radius:40px;padding:0 50px;display:none;z-index:7;pointer-events:none}
+.mv.paused:not(.ended) .mv-pause{display:block}
+.mv-end{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:none;gap:20px;z-index:7}
+.mv.ended .mv-end{display:flex}
+.mv-end button{font-size:36px;font-weight:900;padding:18px 34px;border:4px solid var(--ink);border-radius:20px;background:var(--grape);color:#fff;box-shadow:6px 6px 0 var(--ink)}
+.mv-end button+button{background:#fff;color:var(--ink)}
+.mv-float span{position:absolute;bottom:-80px;color:rgba(124,77,255,.25);font-weight:900;animation:mvRise 7s linear infinite}
+.mv-float{position:absolute;inset:0;overflow:hidden}
+.mv-c{left:0;right:0;text-align:center}
+.mv-title{font-family:var(--fd);font-size:170px;line-height:1.05;margin-top:10px}.mv-title em{font-style:normal;color:var(--grape)}
+.mv-tag{font-size:46px;font-weight:900;color:var(--ink);margin-top:10px;display:inline-block;background:#FFC94A;border:4px solid var(--ink);border-radius:18px;padding:4px 26px;box-shadow:5px 5px 0 var(--ink)}
+.mv-h{left:80px;top:96px;font-family:var(--fd);font-size:78px;line-height:1.1}.mv-h em{font-style:normal;color:var(--grape)}
+.mv-badge{left:50%;transform:translateX(-50%);top:560px;background:#fff;border:4px solid var(--ink);border-radius:20px;padding:10px 28px;font-size:38px;font-weight:900;box-shadow:5px 5px 0 var(--ink);white-space:nowrap}
+.mv-badge.in{animation:none!important;opacity:1}
+.mv-badge b{color:var(--grape2)}.mv-badge b.gold{background:#FFC94A;color:var(--ink);padding:0 12px;border-radius:10px;font-family:var(--fd);font-weight:400;font-size:46px}
+/* 2 출제자 뽑기 */
+.kids{left:110px;top:300px;width:1380px;height:200px}
+.kids .kid{position:absolute;top:0;width:150px}
+#k0{left:13px}
+#k1{left:183px}
+#k2{left:353px}
+#k3{left:523px}
+#k4{left:693px}
+#k5{left:863px}
+#k6{left:1033px}
+#k7{left:1203px}
+.kid .av{display:block}
+.spot{position:absolute;top:-22px;width:164px;height:194px;border:7px solid #FFC94A;border-radius:34px;opacity:0;transition:left .12s;box-shadow:0 0 30px #FFC94A}
+.spot.on{opacity:1}
+#k5:not(.chosen) .av circle,#k5:not(.chosen) .av text:last-child{display:none}
+.kid.chosen{animation:mvPop .5s both,mvGlow 1.2s .5s ease-in-out infinite!important;transform-origin:center}
+.kid.chosen .av{transform:scale(1.18)}
+/* 3 봉투 */
+.env3{left:680px;top:420px;width:240px}
+.env3 .env-svg{width:240px;display:block;overflow:visible}
+.env3 .flap{transform-origin:120px 52px;transition:transform .5s}
+.env3.open .flap{transform:scaleY(-1)}
+.cards3{left:170px;top:215px;width:1260px;height:200px;display:flex;gap:28px;justify-content:center}
+.wc{position:relative!important;width:220px;height:160px;perspective:800px}
+.wc .fr,.wc .bk{position:absolute;inset:0;display:grid;place-items:center;border:5px solid var(--ink);border-radius:22px;font-size:54px;font-weight:900;background:#fff;box-shadow:6px 6px 0 var(--ink)}
+.wc .bk{background:var(--grape);color:#fff;font-family:var(--fd);font-size:90px;display:none}
+.wc.flipped{animation:mvFlip .7s both}
+.wc.flipped .fr{animation:mvHideHalf .7s both}.wc.flipped .bk{display:grid;animation:mvShowHalf .7s both}
+@keyframes mvHideHalf{0%,49%{opacity:1}50%,100%{opacity:0}}
+@keyframes mvShowHalf{0%,49%{opacity:0}50%,100%{opacity:1}}
+.wc.pick{transform:translateY(-30px) scale(1.12);transition:transform .4s}
+.wc.pick .fr{background:#EFE8FF;border-color:var(--grape2);box-shadow:0 0 0 8px #FFC94A,6px 6px 0 var(--ink)}
+.wc.dim{opacity:.25!important;transition:opacity .5s}
+.wc.big{left:680px;top:80px;width:240px;height:260px}
+.wc.big .bk{display:grid;font-size:120px}.wc.big .bk small{display:block;font-family:var(--fb);font-size:24px;font-weight:800;margin-top:-30px}
+.wc.big .fr{opacity:0}
+.wc.big.flipped .fr{animation:mvShowHalf .7s both;font-family:var(--fd);font-weight:400}.wc.big.flipped .bk{animation:mvHideHalf .7s both}
+/* 4 AI 점수 */
+.lines{position:absolute;inset:0;width:1600px;height:900px}
+.lines line{stroke:#211C3B;stroke-width:5;stroke-dasharray:420;stroke-dashoffset:420;opacity:.55}
+.lines line.in{transition:stroke-dashoffset .7s ease-out;stroke-dashoffset:0}
+.lines line.sem{stroke:#C79A00}.lines line.ctx{stroke:#D94F7A}.lines line.rel{stroke:#2E6FE0}
+.hx{background:#211C3B;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);display:grid}
+.hx>div{margin:5px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);display:grid;place-items:center;font-weight:900;font-size:32px;color:#fff}
+.hx.main>div{background:var(--grape);font-family:var(--fd);font-weight:400;font-size:64px}
+.hx.sem>div{background:#E0A800}.hx.ctx>div{background:#D94F7A}.hx.rel>div{background:#2E6FE0}
+.hx.glow{animation:mvPop .6s both,mvGlow 1.1s .6s ease-in-out infinite!important}
+.glab{background:#fff;border:4px solid var(--ink);border-radius:16px;padding:6px 18px;font-size:34px;font-weight:900;box-shadow:4px 4px 0 var(--ink);line-height:1.2}
+.glab small{display:block;font-size:22px;color:var(--muted)}
+.glab.sem{border-color:#C79A00}.glab.ctx{border-color:#D94F7A}.glab.rel{border-color:#2E6FE0}
+.exbox{left:470px;top:88px;padding:6px 14px!important;background:#fff;border:4px solid var(--ink);border-radius:18px;padding:10px 16px;display:flex;gap:10px;align-items:center;box-shadow:5px 5px 0 var(--ink)}
+.exbox b{font-size:24px}
+.exbox .chip{font-size:24px}
+/* 5 힌트와 점수판 */
+.qside{left:70px;top:100px;width:380px;text-align:center}
+.qside .qn{font-size:30px;font-weight:900;margin-top:4px}
+.secret{margin:8px auto 0;background:var(--ink);color:#fff;border-radius:16px;padding:8px;font-size:24px;font-weight:800}
+.secret b{font-family:var(--fd);font-weight:400;font-size:40px;color:#FFC94A;margin-left:6px}.secret small{display:block;font-size:18px;opacity:.8}
+.phone5{margin-top:14px;background:#fff;border:4px solid var(--ink);border-radius:24px;padding:10px 14px;text-align:left;min-height:220px}
+.phone5 .ph-t{font-size:18px;font-weight:800;color:var(--muted);margin-bottom:6px}
+.phone5 .pl{position:relative!important;display:flex;justify-content:space-between;border:2.5px solid var(--ink);border-radius:12px;padding:4px 12px;font-size:28px;font-weight:900;margin-bottom:8px}
+.phone5 .pl i{font-style:normal;font-family:var(--fd);font-weight:400}.phone5 .pl.top{background:#FFF3C9}
+.bd5{left:490px;top:100px;width:640px;height:600px;background:#fff;border:5px solid var(--grape2);border-radius:24px;overflow:hidden;box-shadow:7px 7px 0 var(--grape);display:grid;grid-template-rows:64px 210px 1fr}
+.bd5 .bh{background:var(--grape);color:#fff;font-size:32px;font-weight:900;display:flex;align-items:center;padding:0 22px}
+.bd5 .bh span{font-family:var(--fd);font-weight:400;font-size:40px;color:#FFC94A;margin:0 6px 0 auto}
+.bb{position:relative;display:flex;flex-wrap:wrap;gap:14px;align-content:flex-start;padding:18px}
+.bb.hi{background:#FFF6D6;border-bottom:3px dashed var(--ink)}
+.bb .bl{position:absolute;right:14px;bottom:8px;font-size:20px;font-weight:800;color:var(--muted)}
+.bb .chip{font-size:38px;padding:6px 18px;border-width:3.5px}
+.bb .chip .num{font-family:var(--fd);font-weight:400}
+#c5c .w{display:none}#c5c.flipped{animation:mvFlip .6s both}#c5c.flipped .w{display:inline;font-family:var(--fd);font-weight:400;font-size:44px}#c5c.flipped .q{display:none}
+#c5c.rv{background:#FFC94A;box-shadow:5px 5px 0 var(--ink)}
+.ring{left:1220px;top:110px;width:240px;height:240px;display:grid;place-items:center}
+.ring svg{position:absolute;inset:0;width:240px;height:240px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:12}.ring .rb{stroke:rgba(33,28,59,.12)}.ring .rf{stroke:var(--grape);stroke-dasharray:314;stroke-linecap:round;animation:mvRing 9s linear both}
+.ring.stop .rf{animation-play-state:paused!important;stroke:#FFC94A}
+.ring b{font-family:var(--fd);font-weight:400;font-size:60px}
+.boom{left:1170px;top:390px;width:360px;text-align:center;background:var(--coral);color:#fff;border:5px solid var(--ink);border-radius:24px;font-family:var(--fd);font-size:64px;line-height:1.05;padding:14px 0;box-shadow:6px 6px 0 var(--ink)}
+.boom small{display:block;font-size:38px}
+/* 6 맞히기 */
+.rvbar{left:50%;transform:translateX(-50%);top:90px;background:var(--ink);color:#fff;border-radius:22px;padding:10px 36px;font-size:36px;font-weight:800;white-space:nowrap}
+.rvbar b{font-family:var(--fd);font-weight:400;font-size:60px;color:#FFC94A;margin:0 10px}.rvbar span{font-family:var(--fd);font-weight:400;font-size:46px}
+.phones{left:110px;top:250px;width:1380px;display:flex;gap:30px;justify-content:center;transition:opacity .6s,transform .6s}
+.phones.away{opacity:0;transform:translateY(-40px) scale(.8)}
+.phone{position:relative!important;width:200px;height:330px;background:#fff;border:5px solid var(--ink);border-radius:30px;padding:16px 12px;text-align:center;box-shadow:5px 5px 0 var(--ink)}
+.phone .inp{margin-top:20px;height:62px;border:3px solid var(--ink);border-radius:14px;display:grid;place-items:center;font-size:32px;font-weight:900;background:var(--paper)}
+.phone .typed{opacity:0}.phone .typed.in{opacity:1;animation:mvUp .3s both}
+.phone .mk{font-size:84px;font-weight:900;line-height:1.2;opacity:0}
+.phone .plus{position:absolute;left:0;right:0;top:-10px;font-family:var(--fd);font-size:60px;color:#0E8A7C;opacity:0}
+.graded .phone.ok{border-color:#0E8A7C;background:#E5F8F5}.graded .phone.ok .mk{opacity:1;color:#0E8A7C;animation:mvPop .5s both}.graded .phone.ok .plus{animation:mvPlus 1.4s .2s both}
+.graded .phone.no .mk{opacity:1;color:var(--coral);animation:mvPop .5s both}.graded .phone.no{animation:mvShake .4s both}
+.steps6{left:420px;top:230px;width:760px;height:430px;display:flex;align-items:flex-end;gap:30px;justify-content:center}
+.step6{position:relative!important;width:220px;text-align:center}
+.step6 b{display:block;font-family:var(--fd);font-weight:400;font-size:80px;color:var(--grape2);line-height:1.1}
+.step6 div{border:5px solid var(--ink);border-bottom:0;border-radius:20px 20px 0 0;background:#FFC94A;display:grid;place-items:center;font-size:32px;font-weight:900}
+#s6_2 div{background:#C9D4E6}#s6_3 div{background:#F2B98A}
+.loop6{left:50%;transform:translateX(-50%);top:675px;font-size:34px;font-weight:900;background:#fff;border:4px solid var(--ink);border-radius:18px;padding:6px 24px;white-space:nowrap}
+.loop6.in{animation:none!important;opacity:1}.loop6 b{color:var(--grape2)}
+/* 7 출제자 점수 */
+.gauge{left:180px;top:330px;width:1240px;height:120px;display:grid;grid-template-columns:1fr 2fr 1fr;border:5px solid var(--ink);border-radius:24px;overflow:visible;box-shadow:6px 6px 0 var(--ink)}
+.gauge .z{display:grid;place-items:center;font-size:34px;font-weight:900}
+.gauge .z.bad{background:#FFD3CC}.gauge .z.good{background:#BFF0E5;border-left:4px dashed var(--ink);border-right:4px dashed var(--ink)}
+.gauge .z:first-child{border-radius:19px 0 0 19px}.gauge .z:nth-child(3){border-radius:0 19px 19px 0}
+.needle{position:absolute;top:-78px;left:50%;transform:translateX(-50%);font-size:72px;color:var(--grape2);transition:left .9s cubic-bezier(.3,1.4,.5,1);text-shadow:3px 3px 0 var(--ink)}
+.gaxis{left:180px;top:466px;width:1240px;display:flex;justify-content:space-between;font-size:26px;font-weight:800;color:var(--muted)}
+.res7{top:540px;font-family:var(--fd);font-size:110px;color:var(--coral);text-shadow:5px 5px 0 var(--ink)}
+#r7a{left:220px}#r7b{left:1160px}#r7c{left:660px;color:#0E8A7C}
+.res7.gone{opacity:0!important;transition:opacity .4s}
+/* 8 금지 */
+.nogrid{left:140px;top:215px;width:1320px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.nocard{position:relative!important;height:220px;background:#fff;border:5px solid var(--ink);border-radius:26px;box-shadow:6px 6px 0 var(--ink);display:grid;place-items:center;align-content:center;gap:6px;text-align:center}
+.nocard b{font-size:38px}.nocard span{font-size:52px;font-weight:900;color:var(--grape2)}
+.nocard .x{position:absolute;right:-22px;top:-26px;font-style:normal;width:96px;height:96px;border:8px solid var(--coral);border-radius:50%;background:#fff;color:var(--coral);font-size:66px;font-weight:900;display:grid;place-items:center;line-height:1}
+.nocard{height:200px}
+/* 9 전략 */
+.h9{left:980px;top:130px}.h9 .chip{font-size:40px;padding:6px 20px;border-width:4px}.h9 .chip .w{font-size:46px}
+.kids9{left:300px;top:590px;width:1000px;display:flex;justify-content:space-between}
+.kids9 .kid{position:relative!important;width:120px}
+.bub{top:448px;width:200px;margin-left:-40px;text-align:center;background:#fff;border:4px solid var(--ink);border-radius:26px;padding:12px 0;font-size:38px;font-weight:900;box-shadow:4px 4px 0 var(--ink)}
+.bub::after{content:'';position:absolute;left:50%;bottom:-22px;margin-left:-12px;border:12px solid transparent;border-top:14px solid var(--ink)}
+.bub.gone{opacity:0!important;transition:opacity .3s}
+/* 10 정리 */
+.flow10{left:80px;top:250px;width:1440px;display:flex;align-items:center;justify-content:center;gap:10px}
+.flow10 .fb{position:relative!important;width:250px;height:190px;background:#fff;border:5px solid var(--ink);border-radius:24px;box-shadow:5px 5px 0 var(--ink);display:grid;place-items:center;align-content:center;font-size:30px;font-weight:900;text-align:center}
+.flow10 .fb span{font-size:70px}
+.flow10 i{position:relative!important;font-style:normal;font-size:60px;font-weight:900;color:var(--grape)}
+.loop10{left:640px;top:470px;width:880px;text-align:center;background:var(--grape);color:#fff;border:4px solid var(--ink);border-radius:18px;padding:8px;font-size:34px;font-weight:900}
+.fin10{left:0;right:0;top:560px;text-align:center;font-size:44px;font-weight:900}
+.fin10 b{display:block;font-family:var(--fd);font-weight:400;font-size:110px;color:var(--grape);line-height:1.05}
+
 /* 체험 막대 */
 #demobar:empty{display:none}
 #demobar{position:fixed;left:0;right:0;top:0;z-index:60;height:48px;display:flex;align-items:center;gap:6px;padding:0 8px;background:var(--ink);color:#fff;overflow-x:auto;white-space:nowrap}
@@ -592,27 +778,229 @@ function avatar(id, o = {}) {
 const HEAD_TITLE = `<div class="T-logo">${logoSVG()}</div><h1 class="T-title">히든 <span>워드</span></h1>`;
 function chipHTML(s, word, cls = '') { return `<span class="chip ${s >= PASS ? 'h' : ''} ${word ? 'rv' : ''} ${cls}">${word ? `<span class="w">${esc(word)}</span>` : '<span class="q">?</span>'}<span>${pct(s)}</span></span>`; }
 
-/* ---------------- 규칙 설명 슬라이드 (게임과 가이드가 함께 씀) ---------------- */
-function SLIDES() {
-  const st = ST();
-  return [
-    { h: '히든 <em>워드</em>', pic: logoSVG(), ln: ['<b>내 단어는 숨기고, 친구의 단어는 맞혀라!</b>', '출제자는 <b>힌트 단어</b>를 내고', '<b>AI</b>가 히든 워드와 힌트가 얼마나 가까운지 <b>0~100%</b>로 매겨요', '<small>넷플릭스 「데블스 플랜: 데드 어게인」의 게임을 교실용으로 바꿨어요</small>'] },
-    { h: '출제자의 <em>봉투</em>', ln: [`차례마다 <b>무작위로 1명</b>이 출제자 (모두 ${st.turns}차례)`, '출제자 휴대폰에 <b>단어 5개</b>가 든 봉투가 와요', `<div class="exs">${['꽃', '행복', '휴지', '사과', '키보드'].map(w => `<span class="chip">${w}</span>`).join('')}</div>`, '그중 1개를 <b>히든 워드</b>로 몰래 골라요 🤫'] },
-    { h: 'AI는 어떻게 <em>점수</em>를 매길까?', ln: ['세 가지를 <b>종합</b>해서 두 단어의 가까운 정도를 계산해요', '<div class="ax"><div><b>의미적 거리</b><small>뜻과 특징이 겹치나?</small><br>행복 – 기쁨</div><div><b>문맥적 공생</b><small>한 문장에 자주 같이 나오나?</small><br>행복 – 인생</div><div><b>관계적 구조</b><small>어떤 관계로 이어지나?</small><br>행복 – 불행</div></div>', `<div class="exs">${chipHTML(97.7, '사랑')}${chipHTML(96.7, '미소')}${chipHTML(84.7, '선물')}</div>`, '<small>‘행복’과의 유사도 예시 · 같은 단어 쌍은 언제나 같은 점수</small>'] },
-    { h: '힌트 내기 · <em>점수만</em> 공개', ln: [`출제자는 한 차에 힌트(한글 명사)를 <b>최대 ${st.maxHints}개</b> (${st.hintSec}초)`, '칠판에는 <b>점수만</b> 떠요 — 힌트 단어는 비밀!', `<div class="exs">${chipHTML(41.2)}${chipHTML(88.4)}${chipHTML(93.1)}</div>`, `<b>${PASS}% 이상</b>이 나오면 그 차는 <b>즉시 끝</b>`, `끝나면 그 차의 <b>가장 높은 힌트 1개만</b> 단어까지 공개 ${chipHTML(96.5, '우산')}`] },
-    { h: '맞히기 · <em>빨리</em> 맞힐수록 큰 점수', ln: [`출제자 말고 <b>모두가</b> 휴대폰으로 정답을 1개씩 (${st.guessSec}초)`, '<div class="ptbl"><span>1차 정답<b>3점</b></span><span>2차 정답<b>2점</b></span><span>3차 정답<b>1점</b></span></div>', '틀리면 다음 차 힌트를 보고 <b>다시 도전</b> (최대 3차)', '<small>🙊 정답을 소리 내어 말하면 반칙! 휴대폰 화면 보여 주기도 금지</small>'] },
-    { h: '출제자의 점수 · <em>적당히</em> 어렵게!', ln: [`<b>일부만</b> 맞히면 출제자 <b>+${st.qBonus}점</b>`, '<b>아무도 못 맞히거나</b>, <b>모두 맞히면</b> 출제자 0점', '너무 쉬우면 다 맞히고, 너무 엉뚱하면 아무도 못 맞혀요', '🚫 히든 워드 그 자체, 히든 워드가 들어간 말, 같은 힌트 두 번은 낼 수 없어요'] },
-    { h: '고수의 <em>전략</em>', ln: ['방송 속 한 장면: 히든 워드 <b>‘우비’</b>', `첫 힌트 ${chipHTML(5.0, '소설')} → 다들 ‘소나기’를 떠올림`, `다음 힌트 ${chipHTML(96.5, '우산')} → 정답은 ‘비’? ‘소나기’?`, '<b>사람의 생각</b>과 <b>AI의 점수</b>가 다를 때가 기회!', '<small>차례가 끝나면 히든 워드·모든 힌트·오답 모음이 공개돼요</small>'] },
-    { h: '한 차례의 <em>흐름</em>', ln: ['<div class="flow"><span>① 출제자 뽑기</span><i>›</i><span>② 봉투에서 고르기</span><i>›</i><span>③ 힌트·점수</span><i>›</i><span>④ 공개 단어</span><i>›</i><span>⑤ 모두 맞히기</span></div>', '③~⑤를 <b>최대 3번</b>(1차·2차·3차) 반복', '모두의 점수를 더해 <b>총점 1등이 우승!</b>', '<small>준비됐나요? 히든 워드, 시작!</small>'] }
-  ];
+/* ---------------- 규칙 설명 모션그래픽 (게임 속 📖 규칙 버튼과 가이드가 함께 씀) ----------------
+   자동 재생 · 화면을 누르면 멈춤/다시 재생 · ⏮ ⏭ 으로 장면 이동 · 자막 + 효과음
+   장면 = { name, dur(초), html, cues:[{t, s:자막 | a:'선택자'(등장) | c:['선택자','클래스'] | n:['선택자',목표값] | fx:'효과음' | f:함수}] } */
+function mAv(ch, hue, o = {}) {
+  return `<svg class="av" viewBox="0 0 100 100" aria-hidden="true"><rect x="10" y="12" width="82" height="82" rx="22" fill="#211C3B"/>
+    <rect x="5" y="6" width="82" height="82" rx="22" fill="hsl(${hue} 80% 78%)" stroke="#211C3B" stroke-width="3.5"/>
+    <text x="46" y="62" text-anchor="middle" font-size="40" fill="#211C3B" font-family="Black Han Sans,sans-serif">${ch}</text>${o.q ? '<circle cx="82" cy="16" r="15" fill="#FFC94A" stroke="#211C3B" stroke-width="3"/><text x="82" y="23" text-anchor="middle" font-size="18" fill="#211C3B" font-family="Black Han Sans,sans-serif">출</text>' : ''}</svg>`;
 }
-function slideHTML(i, step, nav) {
-  const L = SLIDES(); i = Math.max(0, Math.min(L.length - 1, i)); const s = L[i];
-  return `<div class="sl"><div class="no">${i + 1} / ${L.length}</div><h2>${s.h}</h2>
-    ${s.ln.map((x, j) => `<div class="ln ${j < step ? 'on' : ''}">${x}</div>`).join('')}
-    ${s.pic ? `<div class="pic">${s.pic}</div>` : ''}
-    ${nav ? `<div class="nav"><button data-a="slprev">◀ 이전</button><button data-a="slnext">다음 ▶</button><button data-a="slides">✕ 닫기</button></div>` : ''}</div>`;
+const MV_KIDS = [['가', 12], ['나', 200], ['다', 45], ['라', 280], ['마', 150], ['바', 330], ['사', 90], ['아', 240]];
+function envSVG(open) {
+  return `<svg viewBox="0 0 240 170" class="env-svg" aria-hidden="true">
+    <path d="M10 50 H230 V158 a8 8 0 0 1 -8 8 H18 a8 8 0 0 1 -8 -8 Z" fill="#7C4DFF" stroke="#211C3B" stroke-width="5" stroke-linejoin="round"/>
+    <path class="flap" d="M10 52 L120 118 L230 52" fill="#9B78FF" stroke="#211C3B" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M10 160 L95 100 M230 160 L145 100" stroke="#211C3B" stroke-width="4" fill="none"/></svg>`;
 }
+function hexHTML(id, w, x, y, cls, inn) { return `<div id="${id}" class="hx ${cls}" data-in="pop" style="left:${x - w / 2}px;top:${y - w * 0.433}px;width:${w}px;height:${w * 0.866}px"><div>${inn}</div></div>`; }
+function MSCENES() {
+  const st = ST(); const kids = MV_KIDS;
+  const S1 = {
+    name: '히든 워드', dur: 7.5,
+    html: `<div class="mv-float">${Array.from({ length: 14 }, (_, i) => `<span style="left:${(i * 113) % 1560}px;animation-delay:${-(i * 0.7) % 6}s;font-size:${30 + (i * 7) % 40}px">${['%', '?', '✉️', '97.7%', '?', '5.0%', '%'][i % 7]}</span>`).join('')}</div>
+      <div class="mv-c" style="top:120px"><div id="t1logo" data-in="drop" style="width:280px;margin:0 auto">${logoSVG()}</div>
+      <div id="t1h" data-in="pop" class="mv-title">히든 <em>워드</em></div>
+      <div id="t1s" data-in="up" class="mv-tag">내 단어는 숨기고, 친구의 단어는 맞혀라!</div></div>`,
+    cues: [{ t: 0.2, a: '#t1logo', fx: 'whoosh' }, { t: 1.0, a: '#t1h', fx: 'pop' }, { t: 0.6, s: '넷플릭스 「데블스 플랜: 데드 어게인」 속 그 게임!' }, { t: 2.2, a: '#t1s' }, { t: 3.8, s: 'AI가 매긴 <b>유사도 점수</b>로 추리하는 단어 게임, <b>히든 워드</b>' }]
+  };
+  const S2 = {
+    name: '출제자 뽑기', dur: 9,
+    html: `<div class="mv-h" id="t2h" data-in="up">이번 <em>출제자</em>는 누구?</div>
+      <div class="kids">${kids.map(([c, h], i) => `<div class="kid" id="k${i}" data-in="up" style="animation-delay:${i * 0.07}s">${mAv(c, h, { q: i === 5 })}</div>`).join('')}<div class="spot" id="spot"></div></div>
+      <div class="mv-badge" id="t2b" data-in="pop">🎯 출제자 1명 · 나머지는 모두 <b>맞히는 사람</b></div>`,
+    cues: [{ t: 0.1, a: '#t2h' }, { t: 0.3, a: '.kid', s: `차례마다 (모두 <b>${st.turns}차례</b>)` }, { t: 1.2, s: '<b>무작위로 1명</b>이 출제자로 뽑혀요' },
+      ...Array.from({ length: 12 }, (_, i) => ({ t: 1.3 + i * 0.22, f: r => { const sp = r.querySelector('#spot'); sp.style.left = (((i % 8) * 170) + 6) + 'px'; sp.classList.add('on'); }, fx: 'tick' })),
+      { t: 1.3 + 12 * 0.22, f: r => { r.querySelector('#spot').style.left = (5 * 170 + 6) + 'px'; } },
+      { t: 4.3, c: ['#k5', 'chosen'], fx: 'ding' }, { t: 4.4, s: '출제자 말고 나머지는 모두 <b>맞히는 사람!</b>' }, { t: 5.6, a: '#t2b' }, { t: 7.0, s: '한 번 뽑힌 친구는 다시 뽑히지 않아요' }]
+  };
+  const words = ['꽃', '행복', '휴지', '사과', '키보드'];
+  const S3 = {
+    name: '봉투 고르기', dur: 10,
+    html: `<div class="mv-h" id="t3h" data-in="up">출제자의 <em>봉투</em></div>
+      <div class="env3" id="env3" data-in="drop">${envSVG()}</div>
+      <div class="cards3">${words.map((w, i) => `<div class="wc" id="w${i}" data-in="fly" style="--dx:${(2 - i) * 250}px;--dy:330px;animation-delay:${i * 0.12}s"><div class="fr">${w}</div><div class="bk">?</div></div>`).join('')}</div>
+      <div class="mv-badge" id="t3b" data-in="pop" style="top:600px">🤫 <b>히든 워드</b>는 끝까지 비밀!</div>`,
+    cues: [{ t: 0.1, a: '#t3h' }, { t: 0.2, a: '#env3', s: '출제자 휴대폰에 <b>단어 5개</b>가 든 봉투가 와요', fx: 'whoosh' }, { t: 1.4, c: ['#env3', 'open'], fx: 'pop' }, { t: 1.7, a: '.wc', fx: 'whoosh' },
+      { t: 3.8, s: '<small>(사람·장소 이름이 아닌 보통 명사)</small> 그중 <b>1개</b>를 히든 워드로 골라요' }, { t: 4.6, c: ['#w1', 'pick'], fx: 'ding' }, { t: 4.6, f: r => r.querySelectorAll('.wc:not(#w1)').forEach(e => e.classList.add('dim')) },
+      { t: 6.6, c: ['#w1', 'flipped'], fx: 'whoosh' }, { t: 6.8, a: '#t3b', s: '고른 단어는 친구들에게 <b>끝까지 비밀</b> 🤫 <small>(시간이 지나면 무작위로 골라져요)</small>' }]
+  };
+  const G = { sem: [['기쁨', 1085, 215], ['행복감', 1240, 380], ['만족', 1085, 545]], ctx: [['인생', 515, 215], ['성공', 360, 380], ['결혼', 515, 545]], rel: [['감정', 640, 640], ['사랑', 800, 690], ['불행', 960, 640]] };
+  const line = (k, x, y) => `<line class="ln ${k}" x1="800" y1="380" x2="${x}" y2="${y}"/>`;
+  const S4 = {
+    name: 'AI 점수', dur: 15.5,
+    html: `<svg class="lines" viewBox="0 0 1600 900">${Object.keys(G).map(k => G[k].map(([, x, y]) => line(k, x, y)).join('')).join('')}</svg>
+      ${hexHTML('hc', 230, 800, 380, 'main', '행복')}
+      ${Object.keys(G).map(k => G[k].map(([w, x, y], i) => hexHTML(`h_${k}${i}`, 128, x, y, k, w)).join('')).join('')}
+      <div class="glab sem" id="l_sem" data-in="pop" style="left:1180px;top:120px">① 의미적 거리<small>뜻·특징이 겹치나?</small></div>
+      <div class="glab ctx" id="l_ctx" data-in="pop" style="left:120px;top:120px">② 문맥적 공생<small>한 문장에 자주 같이?</small></div>
+      <div class="glab rel" id="l_rel" data-in="pop" style="left:1090px;top:640px">③ 관계적 구조<small>비슷한 말·반대말·더 큰 말</small></div>
+      <div class="exbox" id="exb" data-in="pop"><b>‘행복’과의 유사도</b>${chipHTML(97.7, '사랑')}${chipHTML(96.7, '미소')}${chipHTML(84.7, '선물')}</div>`,
+    cues: [{ t: 0.2, a: '#hc', fx: 'pop', s: 'AI는 두 단어가 얼마나 가까운지 <b>0~100%</b>로 매겨요' },
+      { t: 2.6, f: r => r.querySelectorAll('.ln.sem').forEach(e => e.classList.add('in')) }, { t: 2.8, a: '[id^=h_sem]', fx: 'pop' }, { t: 3.0, a: '#l_sem', s: '① <b>의미적 거리</b> — 뜻과 특징이 얼마나 겹치나?' },
+      { t: 5.8, f: r => r.querySelectorAll('.ln.ctx').forEach(e => e.classList.add('in')) }, { t: 6.0, a: '[id^=h_ctx]', fx: 'pop' }, { t: 6.2, a: '#l_ctx', s: '② <b>문맥적 공생</b> — 한 문장에 얼마나 자주 함께 나오나?' },
+      { t: 9.0, f: r => r.querySelectorAll('.ln.rel').forEach(e => e.classList.add('in')) }, { t: 9.2, a: '[id^=h_rel]', fx: 'pop' }, { t: 9.4, a: '#l_rel', s: '③ <b>관계적 구조</b> — 비슷한 말? 반대말? 어떤 관계로 이어지나?' },
+      { t: 12.0, c: ['#hc', 'glow'], fx: 'ding' }, { t: 12.2, a: '#exb', s: '세 가지를 합쳐 점수 완성! <small>같은 단어 쌍은 언제나 같은 점수</small>' }]
+  };
+  const S5 = {
+    name: '힌트와 점수판', dur: 17,
+    html: `<div class="qside" id="q5" data-in="up"><div style="width:150px;margin:0 auto">${mAv('바', 330, { q: true })}</div><div class="qn">출제자</div>
+        <div class="secret">히든 워드 <b>행복</b><small>🤫 친구들은 몰라요</small></div>
+        <div class="phone5"><div class="ph-t">📱 출제자 휴대폰</div><div class="pl" id="p5a" data-in="up">선물 <i>84.7%</i></div><div class="pl" id="p5b" data-in="up">웃음 <i>92.3%</i></div><div class="pl top" id="p5c" data-in="up">미소 <i>96.7%</i></div></div></div>
+      <div class="bd5" id="bd5" data-in="up"><div class="bh">1차 힌트 <span id="cnt5">0</span> / ${st.maxHints}</div>
+        <div class="bb hi"><span class="bl">95.0~99.9%</span><span class="chip h" id="c5c" data-in="drop"><span class="q fr">?</span><span class="w bk">미소</span> <span class="num" data-v="96.7">0.0%</span></span></div>
+        <div class="bb"><span class="bl">0~94.9%</span><span class="chip" id="c5a" data-in="drop"><span class="q">?</span> <span class="num" data-v="84.7">0.0%</span></span><span class="chip" id="c5b" data-in="drop"><span class="q">?</span> <span class="num" data-v="92.3">0.0%</span></span></div></div>
+      <div class="ring" id="ring5" data-in="pop"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" class="rb"/><circle cx="60" cy="60" r="50" class="rf"/></svg><b>${st.hintSec}초</b></div>
+      <div class="boom" id="boom5" data-in="stamp">95% 이상!<small>즉시 종료</small></div>
+      <div class="mv-badge" id="rv5" data-in="pop" style="top:580px;left:1165px;transform:none;padding:10px 20px;font-size:34px">📢 공개 단어 <b class="gold">미소</b> 96.7%</div>`,
+    cues: [{ t: 0.1, a: '#q5' }, { t: 0.3, a: '#bd5' }, { t: 0.5, a: '#ring5', s: `출제자는 휴대폰으로 <b>힌트 단어</b>(한글 명사)를 내요 · 한 차에 최대 ${st.maxHints}개` },
+      { t: 2.0, a: '#p5a', fx: 'type' }, { t: 2.5, a: '#c5a', n: ['#c5a'], fx: 'pop', f: r => (r.querySelector('#cnt5').textContent = '1') }, { t: 2.6, s: '칠판에는 <b>점수만</b> 떠요 — 힌트 단어는 비밀!' },
+      { t: 5.0, a: '#p5b', fx: 'type' }, { t: 5.5, a: '#c5b', n: ['#c5b'], fx: 'pop', f: r => (r.querySelector('#cnt5').textContent = '2') },
+      { t: 7.6, a: '#p5c', fx: 'type' }, { t: 8.1, a: '#c5c', n: ['#c5c'], fx: 'pop', f: r => (r.querySelector('#cnt5').textContent = '3') }, { t: 8.3, s: `<b>${PASS}% 이상</b>이 나오면 그 차는 <b>바로 끝!</b>` },
+      { t: 9.1, a: '#boom5', fx: 'thud', f: r => r.querySelector('#ring5').classList.add('stop') },
+      { t: 11.2, c: ['#c5c', 'flipped'], fx: 'ding' }, { t: 11.4, c: ['#c5c', 'rv'] }, { t: 11.6, a: '#rv5', s: '그 차에서 <b>가장 높은 힌트 1개만</b> 단어까지 공개돼요' },
+      { t: 14.0, s: `<small>${st.hintSec}초 안에 ${PASS}%가 안 나와도, 가장 높은 힌트가 공개돼요</small>` }]
+  };
+  const ans = [['가', 12, '웃음'], ['나', 200, '행복'], ['다', 45, '기쁨'], ['라', 280, '행복'], ['마', 150, '스마일'], ['사', 90, '행복']];
+  const S6 = {
+    name: '모두 맞히기', dur: 15,
+    html: `<div class="rvbar" id="rv6" data-in="drop">공개 단어 <b>미소</b> <span>96.7%</span></div>
+      <div class="phones" id="ph6">${ans.map(([c, h, w], i) => `<div class="phone ${w === '행복' ? 'ok' : 'no'}" id="ph${i}" data-in="up" style="animation-delay:${i * 0.08}s"><div style="width:62px;margin:0 auto">${mAv(c, h)}</div>
+        <div class="inp"><span class="typed" id="ty${i}">${w}</span></div><div class="mk">${w === '행복' ? '✓' : '✕'}</div><div class="plus">+3</div></div>`).join('')}</div>
+      <div class="steps6" id="st6">${[[1, 3, 260], [2, 2, 190], [3, 1, 120]].map(([s, p, hgt]) => `<div class="step6" id="s6_${s}" data-in="up"><b>${p}점</b><div style="height:${hgt}px">${s}차 정답</div></div>`).join('')}</div>
+      <div class="loop6" id="lp6" data-in="pop">🔁 틀리면 다음 차 힌트를 보고 <b>다시 도전</b> (최대 3차)</div>`,
+    cues: [{ t: 0.1, a: '#rv6', fx: 'whoosh' }, { t: 0.4, a: '.phone', s: `출제자 말고 <b>모두</b> 휴대폰으로 정답을 1개씩 (${st.guessSec}초)` },
+      { t: 1.6, f: r => r.querySelectorAll('.typed').forEach((e, i) => setTimeout(() => e.classList.add('in'), i * 140)), fx: 'type' }, { t: 2.8, s: '🙊 정답을 <b>소리 내어 말하면 반칙!</b>' },
+      { t: 4.4, c: ['#ph6', 'graded'], fx: 'ding' }, { t: 4.5, s: '정답! 🎉' },
+      { t: 6.6, c: ['#ph6', 'away'] }, { t: 6.9, a: '#s6_1', fx: 'pop', s: '<b>빨리 맞힐수록</b> 큰 점수' }, { t: 7.5, a: '#s6_2', fx: 'pop' }, { t: 8.1, a: '#s6_3', fx: 'pop' },
+      { t: 10.4, a: '#lp6', s: '틀린 친구는 다음 차 힌트를 보고 다시 도전! <small>(최대 3차)</small>' }]
+  };
+  const S7 = {
+    name: '출제자 점수', dur: 13,
+    html: `<div class="mv-h" id="t7h" data-in="up">출제자의 점수는?</div>
+      <div class="gauge" id="g7" data-in="up"><div class="z bad">아무도 못 맞힘</div><div class="z good">일부만 맞힘</div><div class="z bad">모두 맞힘</div><div class="needle" id="nd7">▼</div></div>
+      <div class="gaxis"><span>0명</span><span>맞힌 사람 수</span><span>전원</span></div>
+      <div class="res7" id="r7a" data-in="stamp">0점</div><div class="res7" id="r7b" data-in="stamp">0점</div><div class="res7 good" id="r7c" data-in="stamp">+${st.qBonus}점</div>`,
+    cues: [{ t: 0.1, a: '#t7h' }, { t: 0.3, a: '#g7' },
+      { t: 1.2, f: r => (r.querySelector('#nd7').style.left = '9%'), fx: 'whoosh', s: '<b>아무도 못 맞히면</b> → 출제자 0점' }, { t: 2.2, a: '#r7a', fx: 'buzz' },
+      { t: 4.2, f: r => { r.querySelector('#r7a').classList.add('gone'); r.querySelector('#nd7').style.left = '91%'; }, fx: 'whoosh', s: '<b>모두 맞혀도</b> → 출제자 0점' }, { t: 5.2, a: '#r7b', fx: 'buzz' },
+      { t: 7.2, f: r => { r.querySelector('#r7b').classList.add('gone'); r.querySelector('#nd7').style.left = '50%'; }, fx: 'whoosh', s: `<b>일부만 맞혀야</b> 출제자 <b>+${st.qBonus}점!</b>` }, { t: 8.2, a: '#r7c', fx: 'tada' },
+      { t: 10.0, s: '너무 쉽게도, 너무 엉뚱하게도 내지 마세요 😏' }]
+  };
+  const S8 = {
+    name: '하면 안 되는 것', dur: 11,
+    html: `<div class="mv-h" id="t8h" data-in="up">이건 <em>안 돼요!</em></div>
+      <div class="nogrid">${[['히든 워드 그 자체', '행복'], ['히든 워드가 들어간 말', '행복감'], ['같은 힌트 두 번', '미소 · 미소'], ['정답 말하기 · 화면 보여 주기', '🙊 📱']].map(([a, b], i) => `<div class="nocard" id="n8_${i}" data-in="pop"><b>${a}</b><span>${b}</span><i class="x" id="x8_${i}" data-in="stamp">✕</i></div>`).join('')}</div>`,
+    cues: [{ t: 0.1, a: '#t8h' }, ...[0, 1, 2, 3].flatMap(i => [{ t: 0.6 + i * 2.2, a: '#n8_' + i, fx: 'pop', s: ['힌트로 <b>히든 워드 그 자체</b>는 낼 수 없어요', '<b>히든 워드가 들어간 말</b>도 안 돼요', '<b>같은 힌트</b>를 두 번 낼 수 없어요', '정답을 <b>말해 주거나</b> 휴대폰 화면을 <b>보여 주면</b> 반칙!'][i] }, { t: 1.3 + i * 2.2, a: '#x8_' + i, fx: 'thud' }])]
+  };
+  const bub = (id, txt, x) => `<div class="bub" id="${id}" data-in="pop" style="left:${x}px">${txt}</div>`;
+  const S9 = {
+    name: '고수의 전략', dur: 16,
+    html: `<div class="mv-h" id="t9h" data-in="up" style="left:80px">방송 속 <em>명장면</em></div>
+      <div class="wc big" id="hw9" data-in="drop"><div class="fr" style="font-size:60px;color:var(--grape2)">우비</div><div class="bk">?<small>히든 워드</small></div></div>
+      <div class="h9" id="h9a" data-in="pop">${chipHTML(5.0, '소설')}</div><div class="h9" id="h9b" data-in="pop" style="top:240px">${chipHTML(96.5, '우산')}</div>
+      <div class="kids9">${[['가', 12], ['나', 200], ['다', 45], ['라', 280]].map(([c, h], i) => `<div class="kid" data-in="up">${mAv(c, h)}</div>`).join('')}</div>
+      ${bub('b9a', '소나기?', 300)}${bub('b9b', '책?', 560)}${bub('b9c', '소나기!', 820)}${bub('b9d', '연필?', 1080)}
+      ${bub('b9e', '비!', 300)}${bub('b9f', '소나기!', 560)}${bub('b9g', '장마?', 820)}${bub('b9h', '비!', 1080)}`,
+    cues: [{ t: 0.1, a: '#t9h' }, { t: 0.3, a: '#hw9', s: '방송 속 명장면 — 히든 워드는 무엇일까요?', fx: 'whoosh' }, { t: 0.6, a: '.kids9 .kid' },
+      { t: 2.2, a: '#h9a', fx: 'pop', s: '첫 힌트 ‘소설’ — 점수는 고작 <b>5%</b>' }, { t: 4.4, a: '#b9a,#b9b,#b9c,#b9d', fx: 'pop', s: '다들 소설 <b>「소나기」</b>를 떠올려요' },
+      { t: 7.4, a: '#h9b', fx: 'ding', s: '다음 힌트 ‘우산’ <b>96.5%</b>!' }, { t: 8.0, f: r => r.querySelectorAll('#b9a,#b9b,#b9c,#b9d').forEach(e => e.classList.add('gone')) },
+      { t: 8.6, a: '#b9e,#b9f,#b9g,#b9h', fx: 'pop', s: '정답은 ‘비’? ‘소나기’?' }, { t: 11.2, c: ['#hw9', 'flipped'], fx: 'tada' },
+      { t: 11.4, s: '정답은 <b>‘우비’</b>! 사람의 생각과 AI의 점수가 다를 때가 <b>기회</b>' }]
+  };
+  const flow = [['🎯', '출제자 뽑기'], ['✉️', '봉투에서 고르기'], ['✍️', '힌트·점수'], ['📢', '공개 단어'], ['📱', '모두 맞히기']];
+  const S10 = {
+    name: '정리', dur: 11,
+    html: `<div class="mv-h" id="t10h" data-in="up">한 차례의 <em>흐름</em></div>
+      <div class="flow10">${flow.map(([e, t], i) => `${i ? `<i id="fa${i}" data-in="fade">›</i>` : ''}<div class="fb" id="f10_${i}" data-in="pop"><span>${e}</span>${i + 1}. ${t}</div>`).join('')}</div>
+      <div class="loop10" id="lp10" data-in="up">③ ~ ⑤ 를 최대 3번 (1차 · 2차 · 3차)</div>
+      <div class="fin10" id="fin10" data-in="pop">준비됐나요?<b>히든 워드, 시작!</b></div>`,
+    cues: [{ t: 0.1, a: '#t10h' }, ...flow.map((_, i) => ({ t: 0.6 + i * 0.7, a: `#f10_${i}${i ? ',#fa' + i : ''}`, fx: 'pop' })), { t: 0.6, s: '한 차례는 이렇게 흘러가요' },
+      { t: 4.4, a: '#lp10', s: '힌트 → 공개 → 맞히기를 <b>최대 3번</b>' }, { t: 6.6, s: '모두의 점수를 더해 <b>총점 1등이 우승!</b>' }, { t: 8.2, a: '#fin10', fx: 'tada' }]
+  };
+  return [S1, S2, S3, S4, S5, S6, S7, S8, S9, S10];
+}
+const Motion = {
+  host: null, root: null, L: [], i: 0, t: 0, fired: 0, playing: false, raf: 0, last: 0, ended: false, counts: [], ac: null,
+  sound: (() => { try { return localStorage.getItem('hw_mvsound') !== '0'; } catch (e) { return true; } })(),
+  mount(host, o = {}) {
+    this.stop(); this.host = host; this.onClose = o.onClose || null; this.L = MSCENES();
+    host.innerHTML = `<div class="mv-ov"><div class="mv" id="mvroot"><div class="mv-stage"></div><div class="mv-sub"><span></span></div>
+      <div class="mv-top"><span class="mv-nm"></span><span class="grow"></span>
+        <button data-m="prev" title="이전 장면">⏮</button><button data-m="toggle" class="mv-pp" title="멈춤/재생">⏸</button><button data-m="next" title="다음 장면">⏭</button>
+        <button data-m="sound" class="mv-snd">${this.sound ? '🔊' : '🔇'}</button>${this.onClose ? '<button data-m="close" title="닫기">✕</button>' : ''}</div>
+      <div class="mv-prog">${this.L.map((s, k) => `<i data-m="go" data-k="${k}" title="${esc(s.name)}"><b></b></i>`).join('')}</div>
+      <div class="mv-pause">⏸</div><div class="mv-end"><button data-m="replay">↺ 처음부터 다시 보기</button>${this.onClose ? '<button data-m="close">✕ 닫기</button>' : ''}</div></div></div>`;
+    this.root = host.querySelector('#mvroot');
+    this.onClick = e => {
+      const b = e.target.closest('[data-m]');
+      if (b) { e.stopPropagation(); const m = b.dataset.m; if (m === 'go') return this.go(+b.dataset.k, true); if (m === 'sound') { this.sound = !this.sound; try { localStorage.setItem('hw_mvsound', this.sound ? '1' : '0'); } catch (x) {} b.textContent = this.sound ? '🔊' : '🔇'; return; } return this[m](); }
+      if (e.target.closest('.mv')) { e.stopPropagation(); this.ended ? this.replay() : this.toggle(); }
+    };
+    this.root.parentNode.addEventListener('click', this.onClick);
+    this.onKey = e => {
+      if (!this.root || !document.body.contains(this.root)) return;
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); this.toggle(); }
+      else if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); e.stopPropagation(); this.next(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); e.stopPropagation(); this.prev(); }
+      else if (e.key === 'Escape' && this.onClose) { e.preventDefault(); e.stopPropagation(); this.close(); }
+    };
+    document.addEventListener('keydown', this.onKey, true);
+    this.go(o.start || 0, true); this.fit();
+  },
+  fit() { if (!this.root) return; const top = (typeof App !== 'undefined' && App.demo) ? 48 : 0; const s = Math.min((innerWidth - 16) / 1600, (innerHeight - top - 16) / 900); this.root.style.transform = `translate(-50%,-50%) scale(${s.toFixed(4)})`; this.root.style.top = (top + (innerHeight - top) / 2) + 'px'; },
+  go(k, play) {
+    if (!this.root) return; k = Math.max(0, Math.min(this.L.length - 1, k)); this.i = k; this.t = 0; this.fired = 0; this.counts = []; this.ended = false;
+    const sc = this.L[k]; const stg = this.root.querySelector('.mv-stage');
+    stg.innerHTML = `<div class="mv-scene">${sc.html}</div>`; this.cues = sc.cues.slice().sort((a, b) => a.t - b.t);
+    this.root.querySelector('.mv-nm').innerHTML = `<b>히든 워드</b> · 규칙 설명 <span>${k + 1} / ${this.L.length}</span> ${esc(sc.name)}`;
+    this.setSub(''); this.root.classList.remove('ended');
+    this.root.querySelectorAll('.mv-prog i').forEach((e, j) => { e.classList.toggle('done', j < k); e.classList.toggle('cur', j === k); e.querySelector('b').style.width = j < k ? '100%' : '0%'; });
+    if (play !== false) this.play(); else this.paint();
+  },
+  setSub(h) { const el = this.root && this.root.querySelector('.mv-sub span'); if (!el) return; el.innerHTML = h; el.parentNode.classList.toggle('on', !!h); el.classList.remove('nw'); void el.offsetWidth; if (h) el.classList.add('nw'); },
+  play() { this.playing = true; this.root.classList.remove('paused'); this.root.querySelector('.mv-pp').textContent = '⏸'; this.last = performance.now(); cancelAnimationFrame(this.raf); this.raf = requestAnimationFrame(n => this.tick(n)); },
+  pause() { this.playing = false; if (this.root) { this.root.classList.add('paused'); this.root.querySelector('.mv-pp').textContent = '▶'; } cancelAnimationFrame(this.raf); },
+  toggle() { if (this.ended) return this.replay(); this.playing ? this.pause() : this.play(); },
+  next() { if (this.i < this.L.length - 1) this.go(this.i + 1); else this.finish(); },
+  prev() { this.go(this.t > 1.5 ? this.i : this.i - 1); },
+  replay() { this.go(0); },
+  close() { this.stop(); if (this.host) this.host.innerHTML = ''; const f = this.onClose; this.onClose = null; if (f) f(); },
+  stop() { cancelAnimationFrame(this.raf); this.playing = false; if (this.onKey) document.removeEventListener('keydown', this.onKey, true); this.onKey = null; this.root = null; },
+  finish() { this.pause(); this.ended = true; this.root.classList.add('ended'); this.root.querySelectorAll('.mv-prog i').forEach(e => { e.classList.add('done'); e.querySelector('b').style.width = '100%'; }); },
+  tick(now) {
+    if (!this.root || !document.body.contains(this.root)) return this.stop();
+    const dt = Math.min(0.1, (now - this.last) / 1000); this.last = now;
+    if (this.playing) {
+      this.t += dt;
+      while (this.fired < this.cues.length && this.cues[this.fired].t <= this.t) this.run(this.cues[this.fired++]);
+      for (const c of this.counts) { const p = Math.min(1, (this.t - c.t0) / 0.8); c.el.textContent = (c.v * (1 - Math.pow(1 - p, 3))).toFixed(1) + '%'; }
+      const sc = this.L[this.i]; const bar = this.root.querySelector('.mv-prog i.cur b'); if (bar) bar.style.width = Math.min(100, this.t / sc.dur * 100) + '%';
+      if (this.t >= sc.dur) { if (this.i < this.L.length - 1) { this.go(this.i + 1); return; } this.finish(); return; }
+    }
+    this.raf = requestAnimationFrame(n => this.tick(n));
+  },
+  paint() {},
+  run(c) {
+    const r = this.root.querySelector('.mv-scene'); if (!r) return;
+    if (c.a) r.querySelectorAll(c.a).forEach(e => e.classList.add('in'));
+    if (c.c) r.querySelectorAll(c.c[0]).forEach(e => e.classList.add(c.c[1]));
+    if (c.n) r.querySelectorAll(c.n[0] + ' .num').forEach(e => this.counts.push({ el: e, v: +e.dataset.v, t0: this.t }));
+    if (c.s != null) this.setSub(c.s);
+    if (c.f) { try { c.f(r); } catch (e) { console.error(e); } }
+    if (c.fx) this.fx(c.fx);
+  },
+  fx(k) {
+    if (!this.sound) return;
+    try { if (!this.ac) this.ac = new (window.AudioContext || window.webkitAudioContext)(); if (this.ac.state === 'suspended') this.ac.resume(); } catch (e) { return; }
+    const c = this.ac, t = c.currentTime + 0.01;
+    const tn = (f, d, type = 'triangle', g = 0.1, t0 = t, f2) => { const o = c.createOscillator(), v = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + d); v.gain.setValueAtTime(0, t0); v.gain.linearRampToValueAtTime(g, t0 + 0.01); v.gain.exponentialRampToValueAtTime(0.0008, t0 + d); o.connect(v); v.connect(c.destination); o.start(t0); o.stop(t0 + d + 0.05); };
+    ({ pop: () => tn(660, 0.12, 'triangle', 0.12, t, 990), tick: () => tn(1400, 0.04, 'square', 0.03), type: () => [0, 0.06, 0.12].forEach(d => tn(2200, 0.03, 'square', 0.02, t + d)),
+      ding: () => { tn(880, 0.35, 'sine', 0.12); tn(1320, 0.45, 'sine', 0.1, t + 0.1); }, buzz: () => tn(150, 0.35, 'sawtooth', 0.06, t, 110), thud: () => tn(180, 0.25, 'sine', 0.2, t, 60),
+      whoosh: () => tn(900, 0.3, 'sine', 0.05, t, 200), tada: () => [523, 659, 784, 1047].forEach((f, i) => tn(f, 0.35, 'triangle', 0.1, t + i * 0.09)) }[k] || (() => {}))();
+  }
+};
+addEventListener('resize', () => Motion.fit());
 
 /* ---------------- 진행 계산 (선생님 화면이 맡음) ---------------- */
 function startGameUpdates() {
@@ -1463,17 +1851,12 @@ function tickTimers() {
   if (S.meta && S.meta.phase === 'guess' && (App.mode === 'teacher')) { const c = pendingGuess().length; if (App.lastPend !== c) { App.lastPend = c; rerender(); } }
 }
 
-/* ---------------- 규칙 설명 슬라이드 (선생님 화면) ---------------- */
+/* ---------------- 규칙 설명 모션그래픽 (선생님 화면) ---------------- */
 function renderOverlay() {
   const ov = $('#overlay'); if (!ov) return;
-  if (!App.slides || App.mode !== 'teacher') { ov.innerHTML = ''; return; }
-  ov.innerHTML = `<div class="ov" data-a="slnext">${slideHTML(App.slide, App.slideStep, true)}</div>`; fitTeacher();
-}
-function slideMove(d) {
-  const L = SLIDES(); const s = L[App.slide];
-  if (d > 0) { if (App.slideStep < s.ln.length) App.slideStep++; else if (App.slide < L.length - 1) { App.slide++; App.slideStep = 1; } else { App.slides = false; } }
-  else { if (App.slideStep > 1) App.slideStep--; else if (App.slide > 0) { App.slide--; App.slideStep = L[App.slide].ln.length; } }
-  renderOverlay();
+  if (!App.slides || App.mode !== 'teacher') { if (ov.querySelector('.mv')) Motion.stop(); ov.innerHTML = ''; return; }
+  if (!ov.querySelector('.mv')) Motion.mount(ov, { onClose: () => { App.slides = false; } });
+  Motion.fit();
 }
 
 /* =====================================================================
@@ -1665,9 +2048,7 @@ async function onAction(a, el) {
   }
   if (App.mode === 'teacher') {
     const st = ST(); const m = S.meta;
-    if (a === 'slides') { App.slides = !App.slides; App.slide = 0; App.slideStep = 1; return renderOverlay(); }
-    if (a === 'slnext') return slideMove(1);
-    if (a === 'slprev') return slideMove(-1);
+    if (a === 'slides') { App.slides = !App.slides; return renderOverlay(); }
     if (a === 'sound') { App.sound = !App.sound; if (App.sound) { audio(); chime('hint'); } return rerender(); }
     if (a === 'music') { App.music = !App.music; try { localStorage.setItem('hw_music', App.music ? '1' : '0'); } catch (e) {} audio(); return rerender(); }
     if (a === 'aiopen') { App.setup = true; return rerender(); }
@@ -1752,12 +2133,7 @@ document.addEventListener('click', e => {
   onAction(el.dataset.a, el);
 });
 document.addEventListener('keydown', e => {
-  if (App.mode === 'teacher' && App.slides) {
-    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); slideMove(1); }
-    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); slideMove(-1); }
-    if (e.key === 'Escape') { App.slides = false; renderOverlay(); }
-    return;
-  }
+  if (App.mode === 'teacher' && App.slides) return;
   if (e.key === 'Enter' && e.target.id === 'inName') studentJoin();
   if (e.key === 'Enter' && e.target.id === 'hintIn') { e.preventDefault(); onAction('hintgo', e.target); }
   if (e.key === 'Enter' && e.target.id === 'guessIn') { e.preventDefault(); onAction('guessgo', e.target); }
