@@ -261,6 +261,7 @@ body.tv{overflow:hidden}
 .su-turns button small{font-family:var(--fb);font-size:14px;font-weight:800;color:var(--muted)}
 .su-turns button.on{background:var(--grape);color:#fff;box-shadow:0 4px 0 var(--ink)}.su-turns button.on small{color:#fff}
 .su-ai{grid-column:1/3}
+.su-ai .ai-row button.mint{background:var(--mint);color:#fff}
 .su-ai .ai-row{display:flex;gap:10px;align-items:center;font-size:18px;font-weight:700;flex-wrap:wrap}
 .su-ai input{border:2.5px solid var(--ink);border-radius:10px;padding:8px 10px;font-size:17px;min-width:300px;flex:1}
 .su-ai button{border:2.5px solid var(--ink);border-radius:10px;padding:8px 14px;font-weight:800;font-size:17px;background:var(--sun)}
@@ -496,6 +497,8 @@ body.tv{overflow:hidden}
 #demobar button{border:2px solid #fff;border-radius:10px;padding:4px 10px;font-weight:800;font-size:14px;color:#fff}
 #demobar button.on{background:#fff;color:var(--ink)}
 #demobar .db-ph{font-weight:800;font-size:14px;margin-right:4px}
+#demobar .db-ai{font-size:13px;font-weight:800;padding:3px 9px;border-radius:999px;margin-right:6px}
+#demobar .db-ai.ok{background:#1DB98A}#demobar .db-ai.no{background:#FF6B57}
 body.demo{padding-top:48px}
 @media (prefers-reduced-motion:reduce){.watch .e{animation:none}}
 </style>
@@ -547,6 +550,8 @@ function envSVG(open) {
     <path d="M10 160 L95 100 M230 160 L145 100" stroke="#211C3B" stroke-width="4" fill="none"/></svg>`;
 }
 function hexHTML(id, w, x, y, cls, inn) { return `<div id="${id}" class="hx ${cls}" data-in="pop" style="left:${x - w / 2}px;top:${y - w * 0.433}px;width:${w}px;height:${w * 0.866}px"><div>${inn}</div></div>`; }
+// 설명 속도: 1보다 크면 느려져요 (자막·동작 간격을 모두 늘림)
+const MV_SLOW = 1.4;
 function MSCENES() {
   const st = ST(); const kids = MV_KIDS;
   const S1 = {
@@ -646,21 +651,6 @@ function MSCENES() {
       <div class="nogrid">${[['히든 워드 그 자체', '행복'], ['히든 워드가 들어간 말', '행복감'], ['같은 힌트 두 번', '미소 · 미소'], ['정답 말하기 · 화면 보여 주기', '🙊 📱']].map(([a, b], i) => `<div class="nocard" id="n8_${i}" data-in="pop"><b>${a}</b><span>${b}</span><i class="x" id="x8_${i}" data-in="stamp">✕</i></div>`).join('')}</div>`,
     cues: [{ t: 0.1, a: '#t8h' }, ...[0, 1, 2, 3].flatMap(i => [{ t: 0.6 + i * 2.2, a: '#n8_' + i, fx: 'pop', s: ['힌트로 <b>히든 워드 그 자체</b>는 낼 수 없어요', '<b>히든 워드가 들어간 말</b>도 안 돼요', '<b>같은 힌트</b>를 두 번 낼 수 없어요', '정답을 <b>말해 주거나</b> 휴대폰 화면을 <b>보여 주면</b> 반칙!'][i] }, { t: 1.3 + i * 2.2, a: '#x8_' + i, fx: 'thud' }])]
   };
-  const bub = (id, txt, x) => `<div class="bub" id="${id}" data-in="pop" style="left:${x}px">${txt}</div>`;
-  const S9 = {
-    name: '고수의 전략', dur: 16,
-    html: `<div class="mv-h" id="t9h" data-in="up" style="left:80px">방송 속 <em>명장면</em></div>
-      <div class="wc big" id="hw9" data-in="drop"><div class="fr" style="font-size:60px;color:var(--grape2)">우비</div><div class="bk">?<small>히든 워드</small></div></div>
-      <div class="h9" id="h9a" data-in="pop">${chipHTML(5.0, '소설')}</div><div class="h9" id="h9b" data-in="pop" style="top:240px">${chipHTML(96.5, '우산')}</div>
-      <div class="kids9">${[['가', 12], ['나', 200], ['다', 45], ['라', 280]].map(([c, h], i) => `<div class="kid" data-in="up">${mAv(c, h)}</div>`).join('')}</div>
-      ${bub('b9a', '소나기?', 300)}${bub('b9b', '책?', 560)}${bub('b9c', '소나기!', 820)}${bub('b9d', '연필?', 1080)}
-      ${bub('b9e', '비!', 300)}${bub('b9f', '소나기!', 560)}${bub('b9g', '장마?', 820)}${bub('b9h', '비!', 1080)}`,
-    cues: [{ t: 0.1, a: '#t9h' }, { t: 0.3, a: '#hw9', s: '방송 속 명장면 — 히든 워드는 무엇일까요?', fx: 'whoosh' }, { t: 0.6, a: '.kids9 .kid' },
-      { t: 2.2, a: '#h9a', fx: 'pop', s: '첫 힌트 ‘소설’ — 점수는 고작 <b>5%</b>' }, { t: 4.4, a: '#b9a,#b9b,#b9c,#b9d', fx: 'pop', s: '다들 소설 <b>「소나기」</b>를 떠올려요' },
-      { t: 7.4, a: '#h9b', fx: 'ding', s: '다음 힌트 ‘우산’ <b>96.5%</b>!' }, { t: 8.0, f: r => r.querySelectorAll('#b9a,#b9b,#b9c,#b9d').forEach(e => e.classList.add('gone')) },
-      { t: 8.6, a: '#b9e,#b9f,#b9g,#b9h', fx: 'pop', s: '정답은 ‘비’? ‘소나기’?' }, { t: 11.2, c: ['#hw9', 'flipped'], fx: 'tada' },
-      { t: 11.4, s: '정답은 <b>‘우비’</b>! 사람의 생각과 AI의 점수가 다를 때가 <b>기회</b>' }]
-  };
   const flow = [['🎯', '출제자 뽑기'], ['✉️', '봉투에서 고르기'], ['✍️', '힌트·점수'], ['📢', '공개 단어'], ['📱', '모두 맞히기']];
   const S10 = {
     name: '정리', dur: 11,
@@ -671,7 +661,7 @@ function MSCENES() {
     cues: [{ t: 0.1, a: '#t10h' }, ...flow.map((_, i) => ({ t: 0.6 + i * 0.7, a: `#f10_${i}${i ? ',#fa' + i : ''}`, fx: 'pop' })), { t: 0.6, s: '한 차례는 이렇게 흘러가요' },
       { t: 4.4, a: '#lp10', s: '힌트 → 공개 → 맞히기를 <b>최대 3번</b>' }, { t: 6.6, s: '모두의 점수를 더해 <b>총점 1등이 우승!</b>' }, { t: 8.2, a: '#fin10', fx: 'tada' }]
   };
-  return [S1, S2, S3, S4, S5, S6, S7, S8, S9, S10];
+  return [S1, S2, S3, S4, S5, S6, S7, S8, S10];
 }
 const Motion = {
   host: null, root: null, L: [], i: 0, t: 0, fired: 0, playing: false, raf: 0, last: 0, ended: false, counts: [], ac: null,
@@ -705,7 +695,7 @@ const Motion = {
   go(k, play) {
     if (!this.root) return; k = Math.max(0, Math.min(this.L.length - 1, k)); this.i = k; this.t = 0; this.fired = 0; this.counts = []; this.ended = false;
     const sc = this.L[k]; const stg = this.root.querySelector('.mv-stage');
-    stg.innerHTML = `<div class="mv-scene">${sc.html}</div>`; this.cues = sc.cues.slice().sort((a, b) => a.t - b.t);
+    stg.innerHTML = `<div class="mv-scene">${sc.html}</div>`; this.cues = sc.cues.map(c => Object.assign({}, c, { t: c.t * MV_SLOW })).sort((a, b) => a.t - b.t);
     this.root.querySelector('.mv-nm').innerHTML = `<b>히든 워드</b> · 규칙 설명 <span>${k + 1} / ${this.L.length}</span> ${esc(sc.name)}`;
     this.setSub(''); this.root.classList.remove('ended');
     this.root.querySelectorAll('.mv-prog i').forEach((e, j) => { e.classList.toggle('done', j < k); e.classList.toggle('cur', j === k); e.querySelector('b').style.width = j < k ? '100%' : '0%'; });
@@ -728,8 +718,8 @@ const Motion = {
       this.t += dt;
       while (this.fired < this.cues.length && this.cues[this.fired].t <= this.t) this.run(this.cues[this.fired++]);
       for (const c of this.counts) { const p = Math.min(1, (this.t - c.t0) / 0.8); c.el.textContent = (c.v * (1 - Math.pow(1 - p, 3))).toFixed(1) + '%'; }
-      const sc = this.L[this.i]; const bar = this.root.querySelector('.mv-prog i.cur b'); if (bar) bar.style.width = Math.min(100, this.t / sc.dur * 100) + '%';
-      if (this.t >= sc.dur) { if (this.i < this.L.length - 1) { this.go(this.i + 1); return; } this.finish(); return; }
+      const sc = this.L[this.i]; const bar = this.root.querySelector('.mv-prog i.cur b'); if (bar) bar.style.width = Math.min(100, this.t / (sc.dur * MV_SLOW) * 100) + '%';
+      if (this.t >= sc.dur * MV_SLOW) { if (this.i < this.L.length - 1) { this.go(this.i + 1); return; } this.finish(); return; }
     }
     this.raf = requestAnimationFrame(n => this.tick(n));
   },

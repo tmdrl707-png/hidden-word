@@ -262,6 +262,7 @@ body.tv{overflow:hidden}
 .su-turns button small{font-family:var(--fb);font-size:14px;font-weight:800;color:var(--muted)}
 .su-turns button.on{background:var(--grape);color:#fff;box-shadow:0 4px 0 var(--ink)}.su-turns button.on small{color:#fff}
 .su-ai{grid-column:1/3}
+.su-ai .ai-row button.mint{background:var(--mint);color:#fff}
 .su-ai .ai-row{display:flex;gap:10px;align-items:center;font-size:18px;font-weight:700;flex-wrap:wrap}
 .su-ai input{border:2.5px solid var(--ink);border-radius:10px;padding:8px 10px;font-size:17px;min-width:300px;flex:1}
 .su-ai button{border:2.5px solid var(--ink);border-radius:10px;padding:8px 14px;font-weight:800;font-size:17px;background:var(--sun)}
@@ -497,6 +498,8 @@ body.tv{overflow:hidden}
 #demobar button{border:2px solid #fff;border-radius:10px;padding:4px 10px;font-weight:800;font-size:14px;color:#fff}
 #demobar button.on{background:#fff;color:var(--ink)}
 #demobar .db-ph{font-weight:800;font-size:14px;margin-right:4px}
+#demobar .db-ai{font-size:13px;font-weight:800;padding:3px 9px;border-radius:999px;margin-right:6px}
+#demobar .db-ai.ok{background:#1DB98A}#demobar .db-ai.no{background:#FF6B57}
 body.demo{padding-top:48px}
 @media (prefers-reduced-motion:reduce){.watch .e{animation:none}}
 </style>
@@ -803,6 +806,8 @@ function envSVG(open) {
     <path d="M10 160 L95 100 M230 160 L145 100" stroke="#211C3B" stroke-width="4" fill="none"/></svg>`;
 }
 function hexHTML(id, w, x, y, cls, inn) { return `<div id="${id}" class="hx ${cls}" data-in="pop" style="left:${x - w / 2}px;top:${y - w * 0.433}px;width:${w}px;height:${w * 0.866}px"><div>${inn}</div></div>`; }
+// 설명 속도: 1보다 크면 느려져요 (자막·동작 간격을 모두 늘림)
+const MV_SLOW = 1.4;
 function MSCENES() {
   const st = ST(); const kids = MV_KIDS;
   const S1 = {
@@ -902,21 +907,6 @@ function MSCENES() {
       <div class="nogrid">${[['히든 워드 그 자체', '행복'], ['히든 워드가 들어간 말', '행복감'], ['같은 힌트 두 번', '미소 · 미소'], ['정답 말하기 · 화면 보여 주기', '🙊 📱']].map(([a, b], i) => `<div class="nocard" id="n8_${i}" data-in="pop"><b>${a}</b><span>${b}</span><i class="x" id="x8_${i}" data-in="stamp">✕</i></div>`).join('')}</div>`,
     cues: [{ t: 0.1, a: '#t8h' }, ...[0, 1, 2, 3].flatMap(i => [{ t: 0.6 + i * 2.2, a: '#n8_' + i, fx: 'pop', s: ['힌트로 <b>히든 워드 그 자체</b>는 낼 수 없어요', '<b>히든 워드가 들어간 말</b>도 안 돼요', '<b>같은 힌트</b>를 두 번 낼 수 없어요', '정답을 <b>말해 주거나</b> 휴대폰 화면을 <b>보여 주면</b> 반칙!'][i] }, { t: 1.3 + i * 2.2, a: '#x8_' + i, fx: 'thud' }])]
   };
-  const bub = (id, txt, x) => `<div class="bub" id="${id}" data-in="pop" style="left:${x}px">${txt}</div>`;
-  const S9 = {
-    name: '고수의 전략', dur: 16,
-    html: `<div class="mv-h" id="t9h" data-in="up" style="left:80px">방송 속 <em>명장면</em></div>
-      <div class="wc big" id="hw9" data-in="drop"><div class="fr" style="font-size:60px;color:var(--grape2)">우비</div><div class="bk">?<small>히든 워드</small></div></div>
-      <div class="h9" id="h9a" data-in="pop">${chipHTML(5.0, '소설')}</div><div class="h9" id="h9b" data-in="pop" style="top:240px">${chipHTML(96.5, '우산')}</div>
-      <div class="kids9">${[['가', 12], ['나', 200], ['다', 45], ['라', 280]].map(([c, h], i) => `<div class="kid" data-in="up">${mAv(c, h)}</div>`).join('')}</div>
-      ${bub('b9a', '소나기?', 300)}${bub('b9b', '책?', 560)}${bub('b9c', '소나기!', 820)}${bub('b9d', '연필?', 1080)}
-      ${bub('b9e', '비!', 300)}${bub('b9f', '소나기!', 560)}${bub('b9g', '장마?', 820)}${bub('b9h', '비!', 1080)}`,
-    cues: [{ t: 0.1, a: '#t9h' }, { t: 0.3, a: '#hw9', s: '방송 속 명장면 — 히든 워드는 무엇일까요?', fx: 'whoosh' }, { t: 0.6, a: '.kids9 .kid' },
-      { t: 2.2, a: '#h9a', fx: 'pop', s: '첫 힌트 ‘소설’ — 점수는 고작 <b>5%</b>' }, { t: 4.4, a: '#b9a,#b9b,#b9c,#b9d', fx: 'pop', s: '다들 소설 <b>「소나기」</b>를 떠올려요' },
-      { t: 7.4, a: '#h9b', fx: 'ding', s: '다음 힌트 ‘우산’ <b>96.5%</b>!' }, { t: 8.0, f: r => r.querySelectorAll('#b9a,#b9b,#b9c,#b9d').forEach(e => e.classList.add('gone')) },
-      { t: 8.6, a: '#b9e,#b9f,#b9g,#b9h', fx: 'pop', s: '정답은 ‘비’? ‘소나기’?' }, { t: 11.2, c: ['#hw9', 'flipped'], fx: 'tada' },
-      { t: 11.4, s: '정답은 <b>‘우비’</b>! 사람의 생각과 AI의 점수가 다를 때가 <b>기회</b>' }]
-  };
   const flow = [['🎯', '출제자 뽑기'], ['✉️', '봉투에서 고르기'], ['✍️', '힌트·점수'], ['📢', '공개 단어'], ['📱', '모두 맞히기']];
   const S10 = {
     name: '정리', dur: 11,
@@ -927,7 +917,7 @@ function MSCENES() {
     cues: [{ t: 0.1, a: '#t10h' }, ...flow.map((_, i) => ({ t: 0.6 + i * 0.7, a: `#f10_${i}${i ? ',#fa' + i : ''}`, fx: 'pop' })), { t: 0.6, s: '한 차례는 이렇게 흘러가요' },
       { t: 4.4, a: '#lp10', s: '힌트 → 공개 → 맞히기를 <b>최대 3번</b>' }, { t: 6.6, s: '모두의 점수를 더해 <b>총점 1등이 우승!</b>' }, { t: 8.2, a: '#fin10', fx: 'tada' }]
   };
-  return [S1, S2, S3, S4, S5, S6, S7, S8, S9, S10];
+  return [S1, S2, S3, S4, S5, S6, S7, S8, S10];
 }
 const Motion = {
   host: null, root: null, L: [], i: 0, t: 0, fired: 0, playing: false, raf: 0, last: 0, ended: false, counts: [], ac: null,
@@ -961,7 +951,7 @@ const Motion = {
   go(k, play) {
     if (!this.root) return; k = Math.max(0, Math.min(this.L.length - 1, k)); this.i = k; this.t = 0; this.fired = 0; this.counts = []; this.ended = false;
     const sc = this.L[k]; const stg = this.root.querySelector('.mv-stage');
-    stg.innerHTML = `<div class="mv-scene">${sc.html}</div>`; this.cues = sc.cues.slice().sort((a, b) => a.t - b.t);
+    stg.innerHTML = `<div class="mv-scene">${sc.html}</div>`; this.cues = sc.cues.map(c => Object.assign({}, c, { t: c.t * MV_SLOW })).sort((a, b) => a.t - b.t);
     this.root.querySelector('.mv-nm').innerHTML = `<b>히든 워드</b> · 규칙 설명 <span>${k + 1} / ${this.L.length}</span> ${esc(sc.name)}`;
     this.setSub(''); this.root.classList.remove('ended');
     this.root.querySelectorAll('.mv-prog i').forEach((e, j) => { e.classList.toggle('done', j < k); e.classList.toggle('cur', j === k); e.querySelector('b').style.width = j < k ? '100%' : '0%'; });
@@ -984,8 +974,8 @@ const Motion = {
       this.t += dt;
       while (this.fired < this.cues.length && this.cues[this.fired].t <= this.t) this.run(this.cues[this.fired++]);
       for (const c of this.counts) { const p = Math.min(1, (this.t - c.t0) / 0.8); c.el.textContent = (c.v * (1 - Math.pow(1 - p, 3))).toFixed(1) + '%'; }
-      const sc = this.L[this.i]; const bar = this.root.querySelector('.mv-prog i.cur b'); if (bar) bar.style.width = Math.min(100, this.t / sc.dur * 100) + '%';
-      if (this.t >= sc.dur) { if (this.i < this.L.length - 1) { this.go(this.i + 1); return; } this.finish(); return; }
+      const sc = this.L[this.i]; const bar = this.root.querySelector('.mv-prog i.cur b'); if (bar) bar.style.width = Math.min(100, this.t / (sc.dur * MV_SLOW) * 100) + '%';
+      if (this.t >= sc.dur * MV_SLOW) { if (this.i < this.L.length - 1) { this.go(this.i + 1); return; } this.finish(); return; }
     }
     this.raf = requestAnimationFrame(n => this.tick(n));
   },
@@ -1016,7 +1006,7 @@ function startGameUpdates() {
   const ids = sortedIds(); const st = ST(); const total = {}; ids.forEach(id => (total[id] = 0));
   S.meta = Object.assign({}, S.meta, { n: ids.length, settings: st });
   const up = { 'pub/total': total, 'meta/n': ids.length, 'meta/settings': st, 'meta/gameAt': DB.now(), 'meta/logId': null, 'meta/undos': 0, 'hidden/used': [], 'hidden/done': [] };
-  Object.assign(up, pickUpdates(1, { total, used: [], done: [] }));
+  Object.assign(up, pickUpdates(1, { total, used: [], done: [], force: (typeof App !== 'undefined' && App.demo) ? App.pid : null }));
   return up;
 }
 // 출제자 뽑기 + 봉투 만들기
@@ -1026,7 +1016,7 @@ function pickUpdates(n, o = {}) {
   let cand = ids.filter(id => !done.includes(id) && !(o.not || []).includes(id));
   if (!cand.length) { done = []; cand = ids.filter(id => !(o.not || []).includes(id)); }
   if (!cand.length) cand = ids;
-  const q = pick(cand);
+  const q = o.force && cand.includes(o.force) ? o.force : pick(cand);
   let free = shuffle(POOL.filter(w => !used.includes(w))); if (free.length < 5) free = shuffle(POOL);
   let env = free.slice(0, 5);
   if (P(q).bot && !env.some(w => BOTDATA[w])) { const b = shuffle(Object.keys(BOTDATA).filter(w => !used.includes(w)))[0] || pick(Object.keys(BOTDATA)); env[0] = b; env = shuffle(env); }
@@ -1482,23 +1472,9 @@ function renderEntry(o = {}) {
           <label>진행 중인 방 번호<input id="inOld" inputmode="numeric" maxlength="4" autocomplete="off"></label>
           <button class="btn ghost" data-a="open">이 기기에서 이어서 진행하기</button>
           <button class="btn ghost" data-a="stats">📊 게임 기록 내려받기 (엑셀)</button>
-          <div class="row2"><label>인원<input id="inN" type="number" min="3" max="30" value="20"></label><button class="btn mint" data-a="demo" style="align-self:end">🤖 혼자 체험 (봇과 한 판)</button></div>
         </div></details>
     </section>
-    ${DB.mode === 'local' && !IS_DEMO_FILE ? '<p class="note">⚠️ Firebase 설정값이 비어 있어요. 지금은 이 브라우저의 여러 탭끼리만 연결되는 테스트 상태예요.</p>' : ''}
-  </div>`;
-}
-function renderDemoEntry() {
-  App.mode = null; document.body.className = '';
-  $('#app').innerHTML = `
-  <div class="E">
-    <div class="E-hero"><div class="logo">${logoSVG()}</div><h1 class="E-title">히든 <span>워드</span></h1><p><b>혼자 체험</b></p>
-      <p>서버 없이 봇들과 한 판 해 봐요.<br>위쪽 막대에서 ‘내 휴대폰’과 ‘선생님 화면’을 오갈 수 있어요.</p>
-      <p class="muted" style="font-size:13px">${AI.ready() ? `🤖 이 기기에 저장된 AI(${esc(AI.get().model)})로 채점해요` : '이 기기에 AI 키가 없어서 예시 점수·임시 점수로 채점해요'}</p></div>
-    <section class="E-card">
-      <label>인원 (나 포함)<input id="inN" type="number" min="3" max="30" value="12"></label>
-      <button class="btn big grape" data-a="demo">체험 시작</button>
-    </section>
+    ${DB.mode === 'local' ? '<p class="note">⚠️ Firebase 설정값이 비어 있어요. 지금은 이 브라우저의 여러 탭끼리만 연결되는 테스트 상태예요.</p>' : ''}
   </div>`;
 }
 const setErr = t => { const e = $('#err'); if (e) e.textContent = t; };
@@ -1625,14 +1601,23 @@ function leaveRoom() {
 /* =====================================================================
    혼자 체험 — 봇 + 나, 이 기기가 진행까지 맡음
    ===================================================================== */
+// 선생님 방에서 바로: 나 + 봇으로 따로 한 판 (끝나면 원래 방으로 돌아감)
+const DEMO_N = 8;
 async function startDemo() {
-  const n = Math.max(MIN_PLAYERS, Math.min(MAX_PLAYERS, +(($('#inN') && $('#inN').value) || 12)));
+  const back = App.code ? { code: App.code, hostId: App.hostId } : null;
+  const settings = Object.assign({}, ST(), { turns: 3 });
   const code = await newRoomCode(); const hostId = rid(10); const pid = 'p' + rid(8); let t = DB.now();
   const players = { [pid]: { name: '나', joined: t++, rejoin: '000', num: 1 } };
-  BOT_NAMES.slice(0, n - 1).forEach((x, i) => { players['b' + rid(8)] = { name: x, bot: true, joined: t++, rejoin: '000', num: i + 2 }; });
-  const settings = Object.assign(defaultSettings(), { turns: 4 });
-  await DB.set(`rooms/${code}`, { meta: { phase: 'lobby', turn: 0, st: 0, created: DB.now(), hostId, settings }, players });
-  enterDemo(code, hostId, pid);
+  BOT_NAMES.slice(0, DEMO_N - 1).forEach((x, i) => { players['b' + rid(8)] = { name: x, bot: true, joined: t++, rejoin: '000', num: i + 2 }; });
+  await DB.set(`rooms/${code}`, { meta: { phase: 'lobby', turn: 0, st: 0, created: DB.now(), hostId, settings, demo: true }, players });
+  enterDemo(code, hostId, pid); App.back = back;
+  toast('🤖 체험 방이에요 · 첫 출제자는 ‘나’ — 힌트를 내서 AI 점수를 확인해 보세요');
+}
+async function quitDemo() {
+  const b = App.back; const dc = App.code; App.back = null;
+  leaveRoom(); DB.remove('rooms/' + dc).catch(() => {});
+  if (b) return enterTeacher(b.code, b.hostId);
+  history.replaceState(null, '', location.pathname); renderEntry();
 }
 function enterDemo(code, hostId, pid) {
   leaveRoom();
@@ -1645,12 +1630,13 @@ function renderDemo() {
   App.mode = App.view === 'tv' ? 'teacher' : 'student';
   const m = S.meta;
   if (App.mode === 'teacher') renderTeacher(); else renderStudent();
-  $('#demobar').innerHTML = `<span class="db-ph">체험 · ${m.turn ? m.turn + '번째 ' : ''}${phName(m)}</span>
+  $('#demobar').innerHTML = `<span class="db-ph">🤖 혼자 체험 · ${m.turn ? m.turn + '번째 ' : ''}${phName(m)}</span>
+    <span class="db-ai ${AI.ready() ? 'ok' : 'no'}">${AI.ready() ? 'AI 채점 · ' + esc(AI.get().model) : '⚠️ AI 미연결 · 임시 점수'}</span>
     <button class="${App.view === 'phone' ? 'on' : ''}" data-a="dview" data-v="phone">📱 내 휴대폰</button>
     <button class="${App.view === 'tv' ? 'on' : ''}" data-a="dview" data-v="tv">📺 선생님 화면</button>
     ${m.phase !== 'lobby' && undoStack().length ? '<button data-a="undo">↩ 이전</button>' : ''}
     ${m.phase === 'end' ? '<button data-a="reset">🔁 새 게임</button>' : `<button data-a="dnext">▶ ${nextLabel()}</button>`}
-    <button data-a="dquit">나가기</button>`;
+    <button data-a="dquit">체험 끝내기</button>`;
 }
 
 /* =====================================================================
@@ -1736,6 +1722,7 @@ function setupHTML() {
           <input id="aiKey" type="password" autocomplete="off" placeholder="${AI.get().key ? '저장된 키 있음 · 바꾸려면 새 키 입력' : 'Gemini API 키 (AIza…)'}">
           <input id="aiModel" style="min-width:200px;flex:0 0 220px" autocomplete="off" placeholder="모델 (비우면 자동)" value="${esc(AI.get().model || '')}">
           <button data-a="aitest">연결 확인</button>
+          ${App.demo ? '' : '<button data-a="trydemo" class="mint">🤖 이 키로 혼자 체험</button>'}
         </div>
         <p class="su-note" id="aiMsg">${esc(App.aiMsg || '연결 확인을 누르면 ‘행복-사랑’ 점수를 시험으로 매겨 봐요. 키는 aistudio.google.com 에서 만들 수 있어요.')}</p>
       </section>
@@ -1758,6 +1745,7 @@ function lobbyHTML() {
     </div>
     <footer class="T-ctrl">
       <button data-a="slides">📖 규칙 설명</button>
+      ${App.demo ? '' : '<button data-a="trydemo">🤖 혼자 체험</button>'}
       ${App.demo || DB.mode !== 'local' ? '' : '<button data-a="bot" data-n="1">봇 +1</button><button data-a="bot" data-n="fill">20명까지 봇</button><button data-a="bot" data-n="max">30명까지</button><button data-a="botclear">봇 지우기</button>'}
       <span class="grow"></span>
       <button data-a="sound">${App.sound ? '🔔 효과음 켬' : '🔕 효과음 끔'}</button>
@@ -2043,15 +2031,14 @@ async function onAction(a, el) {
   if (a === 'open') return teacherOpen();
   if (a === 'resume') return teacherResume();
   if (a === 'stats') { if ($('#inPw').value !== TEACHER_PW) return alert('비밀번호가 맞지 않아요.'); return Stats.download(); }
-  if (a === 'demo') { if (!IS_DEMO_FILE && $('#inPw') && $('#inPw').value !== TEACHER_PW) return alert('비밀번호를 먼저 입력하세요.'); return startDemo(); }
-  if (a === 'home') { leaveRoom(); history.replaceState(null, '', location.pathname); return IS_DEMO_FILE ? renderDemoEntry() : renderEntry(); }
+  if (a === 'home') { leaveRoom(); history.replaceState(null, '', location.pathname); return renderEntry(); }
   if (App.demo) {
     if (a === 'dview') { App.view = el.dataset.v; App.slides = false; App.lastHTML = ''; window.scrollTo(0, 0); return renderDemo(); }
     if (a === 'dnext') {
       if (S.meta && S.meta.phase === 'lobby') { if (App.setup && App.view === 'tv') return startFromSetup(); App.setup = true; App.view = 'tv'; window.scrollTo(0, 0); return renderDemo(); }
       return goNext();
     }
-    if (a === 'dquit') { leaveRoom(); history.replaceState(null, '', location.pathname); return IS_DEMO_FILE ? renderDemoEntry() : renderEntry(); }
+    if (a === 'dquit') { if (S.meta && S.meta.phase !== 'end' && S.meta.phase !== 'lobby' && !(await ask('체험을 끝내고 원래 방으로 돌아갈까요?'))) return; return quitDemo(); }
     if (a === 'undo') return undoStep();
     if (a === 'reset') return DB.update(roomPath(), resetUpdates());
   }
@@ -2062,6 +2049,7 @@ async function onAction(a, el) {
     if (a === 'music') { App.music = !App.music; try { localStorage.setItem('hw_music', App.music ? '1' : '0'); } catch (e) {} audio(); return rerender(); }
     if (a === 'aiopen') { App.setup = true; return rerender(); }
     if (a === 'aitest') return aiTest();
+    if (a === 'trydemo' && !App.demo) { if (S.meta && S.meta.phase !== 'lobby') return alert('게임이 시작되기 전(대기실)에서만 체험할 수 있어요.'); return startDemo(); }
     if (a === 'takeover') return DB.update(roomPath('meta'), { hostId: App.hostId });
     if (!App.active) return;
     if (a === 'kick') { if (await ask(`${realNm(id)} 님을 방에서 내보낼까요?`)) DB.set(roomPath('players/' + id), null); return; }
@@ -2152,7 +2140,6 @@ document.addEventListener('keydown', e => {
 
 /* 시작 */
 (function init() {
-  if (IS_DEMO_FILE) return renderDemoEntry();
   const q = new URLSearchParams(location.search); const room = q.get('room'); const tc = q.get('t');
   if (tc) { let host = null; try { host = JSON.parse(store.getItem('hw_host') || 'null'); } catch (e) {} if (host && host.code === tc) return teacherResume(); history.replaceState(null, '', location.pathname); }
   if (room) { const pid = store.getItem('hw_pid_' + room); if (pid) return enterStudent(room, pid); }
