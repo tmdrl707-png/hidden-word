@@ -237,6 +237,13 @@ body.tv{overflow:hidden}
 .rvc .wl button{border:2.5px solid var(--ink);border-radius:999px;padding:3px 12px;font-weight:800;font-size:20px;background:var(--paper)}
 .rvc .wl button small{color:var(--grape2);font-family:var(--fd);font-weight:400}
 .rvc .wl button.acc{background:#D8F7EE}
+.lr.hi2{background:#E3F8F1;border-color:#0E8A7C;box-shadow:3px 3px 0 #0E8A7C}.lr.hi2 .lbar b{background:#1DB98A}
+.lsep.s2{color:#0E8A7C}.lsep.s2::before,.lsep.s2::after{border-top-color:#1DB98A}
+.trk{display:inline-flex;gap:8px}.trk .tk{background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);border-radius:999px;padding:1px 12px;font-size:16px;font-weight:800;white-space:nowrap}
+.trk .tk b{font-family:var(--fd);font-weight:400;font-size:20px}.trk .tk.ok{background:#FFC94A;color:var(--ink);border-color:var(--ink)}
+.trk.ph{flex-wrap:wrap;justify-content:center}.trk.ph .tk{background:var(--paper);border-color:var(--ink);color:var(--ink)}.trk.ph .tk.ok{background:#FFC94A}
+.qnow.fail{background:var(--coral)}.qnow.fail b{color:#fff}
+.rvh.top2{background:#E3F8F1}.hr.top2{background:#E3F8F1;border-color:#0E8A7C}
 .rvcols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;flex:1;min-height:0}
 .rvc{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:8px 12px;overflow:hidden}
 .rvc h4{font-size:20px;font-weight:900;margin-bottom:6px;display:flex;justify-content:space-between}
@@ -523,6 +530,10 @@ body.tv{overflow:hidden}
 .qc7{left:0;right:0;margin:0 auto;width:max-content;top:600px;background:var(--ink);color:#fff;border-radius:24px;padding:10px 46px;font-size:44px;font-weight:900;white-space:nowrap}
 .qc7 b{font-family:var(--fd);font-weight:400;font-size:84px;color:#FFC94A;margin:0 8px;vertical-align:-6px}
 .qc7.max{box-shadow:0 0 0 8px #FFC94A}
+.trk5{left:1150px;top:600px;width:400px;display:grid;gap:10px}
+.trk5>div{background:#fff;border:4px solid var(--ink);border-radius:16px;padding:6px 16px;font-size:28px;font-weight:900;display:flex;justify-content:space-between;align-items:center}
+.trk5 b{font-family:var(--fd);font-weight:400;font-size:36px}
+.trk5 .lit{background:#E3F8F1}.trk5 .ok{background:#FFC94A;animation:mvPop .5s both}
 /* 8 금지 */
 .nogrid{left:140px;top:215px;width:1320px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
 .nocard{position:relative!important;height:220px;background:#fff;border:5px solid var(--ink);border-radius:26px;box-shadow:6px 6px 0 var(--ink);display:grid;place-items:center;align-content:center;gap:6px;text-align:center}
@@ -561,10 +572,10 @@ body.demo{padding-top:48px}
 <div id="stage"></div>
 <script>
 
-const PASS = 95; const S = {};
+const PASS = 95, PASS2 = 90, PASS2N = 3; const S = {};
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = s => (Math.round((+s || 0) * 10) / 10).toFixed(1) + '%';
-function defaultSettings() { return { turns: 6, maxHints: 10, hintSec: 180, guessSec: 40, pickSec: 40 }; }
+function defaultSettings() { return { turns: 6, maxHints: 7, hintSec: 30, guessSec: 40, pickSec: 40 }; }
 const fmtSec = s => (s >= 60 ? (s % 60 ? `${Math.floor(s / 60)}분 ${s % 60}초` : `${s / 60}분`) : s + '초');
 const ST = () => defaultSettings();
 const hueOf = id => 0; const realNm = id => '?';
@@ -655,22 +666,26 @@ function MSCENES() {
       { t: 9.0, f: r => r.querySelectorAll('.ln.rel').forEach(e => e.classList.add('in')) }, { t: 9.2, a: '[id^=h_rel]', fx: 'pop' }, { t: 9.4, a: '#l_rel', s: '③ <b>관계적 구조</b> — 비슷한 말? 반대말? 어떤 관계로 이어지나?' },
       { t: 12.0, c: ['#hc', 'glow'], fx: 'ding' }, { t: 12.2, a: '#exb', s: '세 가지를 합쳐 점수 완성! <small>같은 단어 쌍은 언제나 같은 점수</small>' }]
   };
-  const lr = (id, i, w, v, hi) => `<div class="lr ${hi ? 'hi' : ''}" id="${id}" data-in="drop"><i>${i}</i><span class="lw">${w}</span><span class="lbar"><b style="width:${v}%"></b></span><span class="ls num" data-v="${v}">0.0%</span></div>`;
+  const lr = (id, i, w, v, hi) => `<div class="lr ${hi === 2 ? 'hi2' : hi ? 'hi' : ''}" id="${id}" data-in="drop"><i>${i}</i><span class="lw">${w}</span><span class="lbar"><b style="width:${v}%"></b></span><span class="ls num" data-v="${v}">0.0%</span></div>`;
   const S5 = {
-    name: '힌트는 95%까지', dur: 18,
+    name: '힌트 성공 조건', dur: 19,
     html: `<div class="qside" id="q5" data-in="up"><div style="width:150px;margin:0 auto">${mAv('바', 330, { q: true })}</div><div class="qn">출제자</div>
         <div class="secret">히든 워드 <b>행복</b><small>🤫 친구들은 몰라요</small></div>
         <div class="phone5"><div class="ph-t">📱 출제자 휴대폰</div><div class="pl" id="p5a" data-in="up">선물</div><div class="pl" id="p5b" data-in="up">웃음</div><div class="pl top" id="p5c" data-in="up">미소</div></div></div>
-      <div class="bd5 v2" id="bd5" data-in="up"><div class="bh">힌트 <span id="cnt5">0</span> / ${st.maxHints}</div>
-        <div class="lb5">${lr('r5a', 1, '선물', 84.7)}${lr('r5b', 2, '웃음', 92.3)}<div class="lsep" id="sep5" data-in="fade"><span>${PASS}%</span></div>${lr('r5c', 3, '미소', 96.7, true)}</div></div>
-      <div class="ring" id="ring5" data-in="pop"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" class="rb"/><circle cx="60" cy="60" r="50" class="rf"/></svg><b>${fmtSec(st.hintSec)}</b></div>
-      <div class="boom" id="boom5" data-in="stamp">95% 이상!<small>힌트 끝</small></div>`,
-    cues: [{ t: 0.1, a: '#q5' }, { t: 0.3, a: '#bd5' }, { t: 0.5, a: '#ring5', s: '출제자는 휴대폰으로 <b>힌트 단어</b>(한글 명사)를 내요' },
-      { t: 2.0, a: '#p5a', fx: 'type' }, { t: 2.5, a: '#r5a', n: ['#r5a'], fx: 'pop', f: r => (r.querySelector('#cnt5').textContent = '1') }, { t: 2.7, s: 'AI 점수와 <b>힌트 단어</b>가 칠판에 <b>바로</b> 떠요 — 모두 보면서 추리!' },
-      { t: 5.2, a: '#p5b', fx: 'type' }, { t: 5.7, a: '#r5b', n: ['#r5b'], fx: 'pop', f: r => (r.querySelector('#cnt5').textContent = '2') }, { t: 6.0, s: `<b>${PASS}% 이상</b>이 나올 때까지 계속 내야 해요` },
-      { t: 8.4, a: '#p5c', fx: 'type' }, { t: 8.9, a: '#r5c,#sep5', n: ['#r5c'], fx: 'pop', f: r => (r.querySelector('#cnt5').textContent = '3') },
-      { t: 9.8, a: '#boom5', fx: 'thud', f: r => r.querySelector('#ring5').classList.add('stop') }, { t: 10.0, s: `${PASS}%가 나오면 <b>힌트 끝!</b> 이제 모두 맞히기` },
-      { t: 13.4, s: `<small>시간(${fmtSec(st.hintSec)})이 다 되거나 힌트 ${st.maxHints}개를 다 내도 끝나요</small>` }]
+      <div class="bd5 v2" id="bd5" data-in="up"><div class="bh">힌트 <span id="cnt5">0</span> / ${st.maxHints}칸</div>
+        <div class="lb5">${lr('r5c', 3, '미소', 96.7, true)}<div class="lsep" id="sep5" data-in="fade"><span>${PASS}%</span></div>${lr('r5b', 2, '웃음', 92.3, 2)}<div class="lsep s2" id="sep5b" data-in="fade"><span>${PASS2}%</span></div>${lr('r5a', 1, '선물', 84.7)}</div></div>
+      <div class="ring" id="ring5" data-in="pop"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" class="rb"/><circle cx="60" cy="60" r="50" class="rf"/></svg><b>${st.hintSec}초</b></div>
+      <div class="trk5" id="trk5" data-in="up"><div id="t5a">🅰 ${PASS}% 이상 <b>0/1</b></div><div id="t5b">🅱 ${PASS2}% 이상 <b>0/${PASS2N}</b></div></div>
+      <div class="boom" id="boom5" data-in="stamp">🅰 성공!<small>힌트 끝</small></div>`,
+    cues: [{ t: 0.1, a: '#q5' }, { t: 0.3, a: '#bd5' }, { t: 0.5, a: '#ring5', s: `출제자는 휴대폰으로 <b>힌트 단어</b>를 내요 — 한 단어에 <b>${st.hintSec}초</b>` },
+      { t: 1.2, a: '#trk5,#sep5,#sep5b' },
+      { t: 2.2, a: '#p5a', fx: 'type' }, { t: 2.7, a: '#r5a', n: ['#r5a'], fx: 'pop', f: r => (r.querySelector('#cnt5').textContent = '1') }, { t: 2.9, s: '단어와 AI 점수가 칠판에 <b>바로</b> 떠요 — 모두 보면서 추리!' },
+      { t: 5.4, a: '#p5b', fx: 'type' }, { t: 5.9, a: '#r5b', n: ['#r5b'], fx: 'pop', f: r => { r.querySelector('#cnt5').textContent = '2'; const b = r.querySelector('#t5b'); b.querySelector('b').textContent = `1/${PASS2N}`; b.classList.add('lit'); } },
+      { t: 6.2, s: `성공 조건은 두 갈래: 🅰 <b>${PASS}% 이상 1개</b> 또는 🅱 <b>${PASS2}% 이상 ${PASS2N}개</b>` },
+      { t: 9.0, a: '#p5c', fx: 'type' }, { t: 9.5, a: '#r5c', n: ['#r5c'], fx: 'pop', f: r => { r.querySelector('#cnt5').textContent = '3'; const a = r.querySelector('#t5a'); a.querySelector('b').textContent = '1/1'; a.classList.add('ok'); } },
+      { t: 10.3, a: '#boom5', fx: 'thud', f: r => r.querySelector('#ring5').classList.add('stop') }, { t: 10.5, s: `${PASS}%가 나와서 <b>성공!</b> 이제 모두 맞히기` },
+      { t: 13.2, s: `🅱 ${PASS2}%대 ${PASS2N}개로 가면 덜 뻔해서 친구들이 헷갈려요 — <b>전략!</b>` },
+      { t: 15.8, s: `단, <b>${st.maxHints}칸</b> 안에 못 채우면 출제자 <b>실패(0점)</b> <small>시간 초과도 한 칸</small>` }]
   };
   const ans = [['가', 12, '웃음', 92.3], ['나', 200, '행복'], ['다', 45, '기쁨', 98.1], ['라', 280, '행복'], ['마', 150, '사랑', 97.7], ['사', 90, '행복']];
   const S6 = {
@@ -696,7 +711,7 @@ function MSCENES() {
       { t: 2.0, a: '#x7_1', fx: 'thud' }, { t: 2.5, a: '#p7_1', fx: 'ding', f: r => (r.querySelector('#qn7').textContent = '1'), s: '1번째에 아무도 못 맞히면 <b>+1</b>' },
       { t: 4.6, a: '#x7_2', fx: 'thud' }, { t: 5.1, a: '#p7_2', fx: 'ding', f: r => (r.querySelector('#qn7').textContent = '2'), s: '2번째에도 못 맞히면 <b>+1</b> 더' },
       { t: 7.2, a: '#x7_3', fx: 'thud' }, { t: 7.7, a: '#p7_3', fx: 'tada', f: r => { r.querySelector('#qn7').textContent = '3'; r.querySelector('#qc7').classList.add('max'); }, s: '끝까지 아무도 못 맞히면 <b>3점!</b>' },
-      { t: 10.2, s: '누군가 맞히면 거기서 멈춰요 <small>(1번째에 누가 맞히면 0점)</small>' }, { t: 12.4, s: `그래도 힌트는 <b>${PASS}%가 나올 때까지</b> 내야 해요 😏` }]
+      { t: 10.2, s: '누군가 맞히면 거기서 멈춰요 <small>(1번째에 누가 맞히면 0점)</small>' }, { t: 12.4, s: `단, 힌트 조건(${PASS}%×1 또는 ${PASS2}%×${PASS2N})을 못 채우면 <b>0점</b> 😏` }]
   };
   const S8 = {
     name: '하면 안 되는 것', dur: 11,
@@ -712,7 +727,7 @@ function MSCENES() {
       <div class="loop10" id="lp10" data-in="up">맞히기: 1번째 3점 → 2번째 2점 → 3번째 1점</div>
       <div class="fin10" id="fin10" data-in="pop">준비됐나요?<b>히든 워드, 시작!</b></div>`,
     cues: [{ t: 0.1, a: '#t10h' }, ...flow.map((_, i) => ({ t: 0.6 + i * 0.7, a: `#f10_${i}${i ? ',#fa' + i : ''}`, fx: 'pop' })), { t: 0.6, s: '한 차례는 이렇게 흘러가요' },
-      { t: 3.8, a: '#lp10', s: '힌트는 <b>95%가 나올 때까지</b>, 맞히기는 <b>기회 3번</b>' }, { t: 6.6, s: '모두의 점수를 더해 <b>총점 1등이 우승!</b>' }, { t: 8.2, a: '#fin10', fx: 'tada' }]
+      { t: 3.8, a: '#lp10', s: `힌트는 <b>${PASS}%×1 또는 ${PASS2}%×${PASS2N}</b>까지, 맞히기는 <b>기회 3번</b>` }, { t: 6.6, s: '모두의 점수를 더해 <b>총점 1등이 우승!</b>' }, { t: 8.2, a: '#fin10', fx: 'tada' }]
   };
   return [S1, S2, S3, S4, S5, S6, S7, S8, S10];
 }
