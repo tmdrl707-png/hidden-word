@@ -1804,7 +1804,7 @@ function renderAiLab(msg) {
       <div class="labl">${L.rows.slice().sort((a, b) => (b.s ?? -1) - (a.s ?? -1)).map(r => `<div class="labr ${r.s >= PASS ? 'top' : r.s >= PASS2 ? 'top2' : ''}"><b>${esc(r.w)}${r.noun === false ? ' <small style="color:var(--coral)">명사 아님</small>' : ''}</b><span class="sc">${r.err ? '오류' : pct(r.s)}</span>
         <small>${r.err ? esc(r.err) : r.sub ? `의미 ${r.sub[0]} · 문맥 ${r.sub[1]} · 관계 ${r.sub[2]}` : ''}${r.ms >= 100 ? ` · ${(r.ms / 1000).toFixed(1)}초` : ''}</small></div>`).join('')}</div>
       <p class="tip" style="margin-top:8px">🟨 95% 이상 · 🟩 90% 이상 · 시험실 점수는 게임 저장 점수(캐시)에 쓰지 않아요</p></section>` : ''}
-    <button class="btn ghost" data-a="home">← 처음 화면</button>
+    ${App.labOv ? '<button class="btn ghost" data-a="labclose">← 방으로 돌아가기</button>' : '<button class="btn ghost" data-a="home">← 처음 화면</button>'}
   </div>`;
 }
 document.addEventListener('change', e => { if (e.target && e.target.id === 'labPick') labAct('labsel', e.target); });
