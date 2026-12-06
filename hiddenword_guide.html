@@ -691,7 +691,7 @@ function MSCENES() {
       { t: 9.0, a: '#p5c', fx: 'type' }, { t: 9.5, a: '#r5c', n: ['#r5c'], fx: 'pop', f: r => { r.querySelector('#cnt5').textContent = '3'; const a = r.querySelector('#t5a'); a.querySelector('b').textContent = '1/1'; a.classList.add('ok'); } },
       { t: 10.3, a: '#boom5', fx: 'thud', f: r => r.querySelector('#ring5').classList.add('stop') }, { t: 10.5, s: `${PASS}%가 나와서 <b>성공!</b> 이제 모두 맞히기` },
       { t: 13.2, s: `🅱 ${PASS2}%대 ${PASS2N}개로 가면 덜 뻔해서 친구들이 헷갈려요 — <b>전략!</b>` },
-      { t: 15.8, s: `단, <b>${st.hintSec}초</b> 안에 못 내거나 <b>${st.maxHints}개</b> 안에 못 채우면 출제자 <b>탈락(0점)</b>` }]
+      { t: 15.8, s: `<b>${st.hintSec}초</b> 넘기면 그 기회는 날아가고, <b>${st.maxHints}번</b> 안에 못 채우면 출제자 <b>0점</b>` }]
   };
   const ans = [['가', 12, '웃음', 92.3], ['나', 200, '행복'], ['다', 45, '기쁨', 98.1], ['라', 280, '행복'], ['마', 150, '사랑', 97.7], ['사', 90, '행복']];
   const S6 = {

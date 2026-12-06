@@ -587,7 +587,7 @@ body.demo{padding-top:48px}
    - 출제 차례마다 무작위 출제자 1명: 봉투의 명사 5개 중 1개를 히든 워드로 고름
    - 출제자는 힌트(한글 명사)를 냄 → AI가 히든 워드와의 유사도(0~100%)를 매기고 단어와 점수를 바로 공개
    - 성공 조건(투트랙): 95% 이상 1개 또는 90% 이상 3개. 힌트 하나에 30초, 최대 7개
-     30초 안에 힌트를 못 내거나 7개 안에 못 채우면 출제자 탈락(0점) → 나머지는 그때까지 나온 힌트로 맞히기
+     30초 안에 못 내면 그 힌트 기회는 날아감. 7번 기회 안에 조건을 못 채우면 출제자 0점 → 나머지는 나온 힌트로 맞히기
    - 나머지 전원이 휴대폰으로 정답 1개씩, 기회는 3번: 1번째 3점 · 2번째 2점 · 3번째 1점
      틀리면 내 답과 히든 워드의 유사도가 내 휴대폰에 떠서 다음 시도의 힌트가 됨
    - 출제자: 3 − (맞히는 친구들의 평균 점수) (소수점 둘째 자리까지, 반올림 안 함 · 0~3점) (친구 한 명이 얻을 수 있는 최고 점수가 상한)
@@ -787,13 +787,13 @@ const AI = {
     throw new Error('이 키로 쓸 수 있는 모델이 없어요');
   },
   // 영상(넷플릭스 공식 클립)에서 설명한 세 기준을 따로 매기고, 게임이 가중 평균을 냄
-  // 최종 = 의미 40% + 문맥 30% + 관계 30% → 소수 둘째 자리까지 섞여서 같은 점수가 잘 안 겹침
+  // 최종 = 의미 45% + 문맥 20% + 관계 35% → 소수 둘째 자리까지 섞여서 같은 점수가 잘 안 겹침
   rules() {
     return `너는 한국어 단어 유사도 게임의 심판이야. 기준 단어와 비교 단어가 얼마나 가까운지 아래 세 기준으로 "따로" 0~100점을 매겨.
 m) 의미적 거리: 사전적 정의와 개념적 특징이 얼마나 겹치는가 (예: 행복-기쁨은 높고, 행복-결혼은 중간)
 c) 문맥적 공생: 한 문장이나 비슷한 맥락에서 얼마나 자주 함께 쓰이는가 (예: 행복-가족, 우비-장마는 높음)
 r) 관계적 구조: 동의어·유의어, 상위어·하위어, 반의어, 부분-전체, 도구-용도처럼 얼마나 분명한 관계가 있는가
-게임은 최종 점수 = m×0.4 + c×0.3 + r×0.3 으로 계산해. 실제 방송 점수와 그 세부 점수 예시:
+게임은 최종 점수 = m×0.45 + c×0.2 + r×0.35 로 계산해. 그냥 자주 같이 나온다는 이유만으로 m과 r을 올리지 마. 실제 방송 점수와 그 세부 점수 예시:
 - 행복-사랑 97.7 (m 96.8, c 98.9, r 97.6) / 행복-미소 96.7 (m 95.4, c 98.1, r 97.0) / 우비-우산 96.5 (m 96.0, c 97.4, r 96.3)
 - 행복-선물 84.7 (m 80.2, c 90.1, r 85.3) / 우비-소설 5.0 (m 3.5, c 8.0, r 4.0)
 점수 감각: 최종 95 이상은 거의 같은 뜻이거나 누구나 단번에 떠올리는 짝에만 줘. 90~95는 아주 가까운 연관, 80~90은 분명한 관련, 40~80은 약한 관련, 40 미만은 거의 무관.
@@ -811,46 +811,76 @@ r) 관계적 구조: 동의어·유의어, 상위어·하위어, 반의어, 부�
   mix(o) {
     const n = x => Number(Array.isArray(o) ? o[x] : o[['m', 'c', 'r'][x]]);
     const [m, c, r] = [n(0), n(1), n(2)];
-    let s = (isFinite(m) && isFinite(c) && isFinite(r)) ? m * 0.4 + c * 0.3 + r * 0.3 : Number(o && o.score);
+    let s = (isFinite(m) && isFinite(c) && isFinite(r)) ? m * 0.45 + c * 0.2 + r * 0.35 : Number(o && o.score);
     if (!isFinite(s)) return null;
     return Math.max(0, Math.min(99.9, Math.round(s * 10) / 10));
   },
   // 여러 단어를 한 번에 채점 (오답 유사도용 · 호출 수를 줄임)
-  async scoreMany(h, words, cfg) {
-    const c = cfg || this.get(); if (!c.key || !c.model) throw new Error('AI 키가 없어요');
-    const text = this.rules() + `\n기준 단어: "${h}"\n비교할 단어들: ${JSON.stringify(words)}\n비교할 단어마다 m, c, r 세 점수를 매겨.\n다른 말 없이 JSON 한 줄만 출력해: {"scores": {"단어": [m, c, r], ...}}`;
-    const body = { contents: [{ role: 'user', parts: [{ text }] }], generationConfig: { responseMimeType: 'application/json' } };
-    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 40000);
+  // 오늘 호출 수 (무료 한도의 하루 기준 = 미국 태평양 시간 자정, 한국 오후 4~5시에 초기화)
+  dayKey() { return new Date(Date.now() - 8 * 3600e3).toISOString().slice(0, 10); },
+  usage() { try { const u = JSON.parse(localStorage.getItem('hw_ai_use') || '{}'); return u.d === this.dayKey() ? u : { d: this.dayKey(), n: 0, lim: 0 }; } catch (e) { return { n: 0, lim: 0 }; } },
+  bump(k) { try { const u = this.usage(); u[k] = (u[k] || 0) + 1; localStorage.setItem('hw_ai_use', JSON.stringify(u)); } catch (e) {} },
+  // 한도에 걸렸을 때 바꿔 쓸 수 있는 모델들 (모델마다 무료 한도가 따로 있음)
+  async alts(key) {
+    if (this._alts && this._alts.key === key) return this._alts.list;
+    let list = [];
     try {
-      const r = await fetch(`${this.base}models/${encodeURIComponent(c.model)}:generateContent?key=${encodeURIComponent(c.key)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status));
-      const txt = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('');
-      const a = txt.indexOf('{'), b = txt.lastIndexOf('}'); if (a < 0 || b < a) throw new Error('AI 응답을 읽지 못했어요');
-      const o = JSON.parse(txt.slice(a, b + 1)); const sc = o.scores || o; const out = {};
-      for (const w of words) { const x = sc[w]; const v = typeof x === 'number' ? Math.max(0, Math.min(99.9, Math.round(x * 10) / 10)) : x ? this.mix(x) : null; if (v != null) out[w] = v; }
-      return out;
-    } finally { clearTimeout(to); }
+      const r = await fetch(this.base + 'models?pageSize=200&key=' + encodeURIComponent(key)); const j = await r.json();
+      const names = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace(/^models\//, ''));
+      const ver = n => { const m = n.match(/(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : 0; };
+      const bad = /(tts|image|live|audio|embed|vision|robotics|computer|native|exp|preview)/;
+      list = names.filter(n => /^gemini-[\d.]+-flash(-lite)?$/.test(n) && !bad.test(n)).sort((a, b) => ver(b) - ver(a) || (/lite/.test(a) ? -1 : 1)).slice(0, 4);
+    } catch (e) {}
+    this._alts = { key, list }; return list;
+  },
+  async call(text, cfg, ms) {
+    const c = cfg || this.get(); if (!c.key || !c.model) throw new Error('AI 키가 없어요');
+    const body = JSON.stringify({ contents: [{ role: 'user', parts: [{ text }] }], generationConfig: { responseMimeType: 'application/json' } });
+    const tried = []; let model = c.model, waited = false;
+    for (let k = 0; k < 6; k++) {
+      tried.push(model);
+      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), ms);
+      let r, j;
+      try { r = await fetch(`${this.base}models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(c.key)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: ctl.signal }); j = await r.json().catch(() => ({})); }
+      finally { clearTimeout(to); }
+      this.bump('n');
+      if (r.ok) {
+        if (model !== c.model) { this.model2 = model; if (typeof toast === 'function') toast(`AI 한도 때문에 ${model} 모델로 바꿔 채점했어요`); }
+        return ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('');
+      }
+      const msg = (j.error && j.error.message) || ('HTTP ' + r.status);
+      if (r.status !== 429 && r.status !== 503) throw new Error(msg);
+      if (r.status === 429) this.bump('lim');
+      // 분당 한도: 잠깐 기다렸다 한 번 더 / 하루 한도·계속 막힘: 다른 모델로
+      const det = ((j.error || {}).details || []).find(d => d.retryDelay); const wait = det ? parseFloat(det.retryDelay) : (r.status === 503 ? 2 : 0);
+      const daily = /per ?day|PerDay|daily/i.test(msg);
+      if (!daily && !waited && wait > 0 && wait <= 15) { waited = true; if (typeof toast === 'function') toast(`AI가 잠깐 바빠요 · ${Math.ceil(wait)}초 뒤 다시 채점`); await new Promise(f => setTimeout(f, wait * 1000 + 300)); tried.pop(); continue; }
+      const next = (await this.alts(c.key)).find(m => !tried.includes(m));
+      if (!next) throw new Error(daily ? '오늘 무료 AI 한도를 다 썼어요 (한국 시간 오후 4~5시에 초기화)' : 'AI 사용 한도에 걸렸어요. 1분 뒤 다시 해 보세요');
+      model = next; waited = false;
+    }
+    throw new Error('AI 사용 한도에 걸렸어요');
+  },
+  // 여러 단어를 한 번에 채점 (오답 유사도용 · 호출 수를 줄임)
+  async scoreMany(h, words, cfg) {
+    const text = this.rules() + `\n기준 단어: "${h}"\n비교할 단어들: ${JSON.stringify(words)}\n비교할 단어마다 m, c, r 세 점수를 매겨.\n다른 말 없이 JSON 한 줄만 출력해: {"scores": {"단어": [m, c, r], ...}}`;
+    const txt = await this.call(text, cfg, 40000);
+    const a = txt.indexOf('{'), b = txt.lastIndexOf('}'); if (a < 0 || b < a) throw new Error('AI 응답을 읽지 못했어요');
+    const o = JSON.parse(txt.slice(a, b + 1)); const sc = o.scores || o; const out = {};
+    for (const w of words) { const x = sc[w]; const v = typeof x === 'number' ? Math.max(0, Math.min(99.9, Math.round(x * 10) / 10)) : x ? this.mix(x) : null; if (v != null) out[w] = v; }
+    return out;
   },
   async score(h, w, cfg) {
-    const c = cfg || this.get(); if (!c.key || !c.model) throw new Error('AI 키가 없어요');
-    const body = { contents: [{ role: 'user', parts: [{ text: this.prompt(h, w) }] }], generationConfig: { responseMimeType: 'application/json' } };
-    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 25000);
-    try {
-      const r = await fetch(`${this.base}models/${encodeURIComponent(c.model)}:generateContent?key=${encodeURIComponent(c.key)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status));
-      const txt = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('');
-      const m = txt.match(/\{[\s\S]*?\}/); if (!m) throw new Error('AI 응답을 읽지 못했어요');
-      const o = JSON.parse(m[0]); const s = this.mix(o);
-      if (s == null) throw new Error('AI가 점수를 주지 않았어요');
-      return { s, noun: o.noun !== false && o.noun !== 'false', sub: [o.m, o.c, o.r] };
-    } finally { clearTimeout(to); }
+    const txt = await this.call(this.prompt(h, w), cfg, 25000);
+    const m = txt.match(/\{[\s\S]*?\}/); if (!m) throw new Error('AI 응답을 읽지 못했어요');
+    const o = JSON.parse(m[0]); const s = this.mix(o);
+    if (s == null) throw new Error('AI가 점수를 주지 않았어요');
+    return { s, noun: o.noun !== false && o.noun !== 'false', sub: [o.m, o.c, o.r] };
   }
 };
 // 점수 매기기: 저장된 점수(같은 쌍은 늘 같은 점수) → AI → 예시 점수 → 임시 점수
 // 채점 방식이 바뀌면 숫자를 올려서 예전 점수를 다시 매김 (3 = 세 기준 가중 평균)
-const CACHE_V = 3;
+const CACHE_V = 4;
 async function scoreWord(h, w) {
   if (h === w) return { s: 100, noun: true, src: 'same' };
   const cp = `cache/${keyW(h)}/${keyW(w)}`;
@@ -1028,7 +1058,7 @@ function MSCENES() {
       { t: 9.0, a: '#p5c', fx: 'type' }, { t: 9.5, a: '#r5c', n: ['#r5c'], fx: 'pop', f: r => { r.querySelector('#cnt5').textContent = '3'; const a = r.querySelector('#t5a'); a.querySelector('b').textContent = '1/1'; a.classList.add('ok'); } },
       { t: 10.3, a: '#boom5', fx: 'thud', f: r => r.querySelector('#ring5').classList.add('stop') }, { t: 10.5, s: `${PASS}%가 나와서 <b>성공!</b> 이제 모두 맞히기` },
       { t: 13.2, s: `🅱 ${PASS2}%대 ${PASS2N}개로 가면 덜 뻔해서 친구들이 헷갈려요 — <b>전략!</b>` },
-      { t: 15.8, s: `단, <b>${st.hintSec}초</b> 안에 못 내거나 <b>${st.maxHints}개</b> 안에 못 채우면 출제자 <b>탈락(0점)</b>` }]
+      { t: 15.8, s: `<b>${st.hintSec}초</b> 넘기면 그 기회는 날아가고, <b>${st.maxHints}번</b> 안에 못 채우면 출제자 <b>0점</b>` }]
   };
   const ans = [['가', 12, '웃음', 92.3], ['나', 200, '행복'], ['다', 45, '기쁨', 98.1], ['라', 280, '행복'], ['마', 150, '사랑', 97.7], ['사', 90, '행복']];
   const S6 = {
@@ -1441,7 +1471,7 @@ async function processHints() {
     await DB.update(roomPath(), up);
   } catch (e) {
     console.error(e); toast('AI 채점 실패: ' + e.message);
-    const m2 = S.meta; if (m2 && m2.phase === 'hint' && m2.turn === n) await DB.update(roomPath(), { [`secret/${q}/t${n}/r/${k}`]: { w, err: 'AI 채점에 실패했어요. 다시 내 주세요' } }).catch(() => {});
+    const m2 = S.meta; if (m2 && m2.phase === 'hint' && m2.turn === n) await DB.update(roomPath(), { [`secret/${q}/t${n}/r/${k}`]: { w, err: 'AI 채점에 실패했어요. 다시 내 주세요' }, 'meta/endsAt': DB.now() + ST().hintSec * 1000 }).catch(() => {});
   } finally {
     App.hinting = null;
     if (end) setTimeout(() => advance('hint'), App.demo ? 900 : 1500);
@@ -1454,10 +1484,12 @@ function hostTick() {
   const now = DB.now(); const late = m.endsAt && now > m.endsAt + 400;
   if (m.phase === 'pick' && late) advance('pick');
   else if (m.phase === 'hint' && late && !App.hinting && !App.missing && !pendingHints(m.turn).length) {
-    // 힌트 하나에 주어진 시간을 넘기면 출제자 탈락(0점) → 나머지는 지금까지 나온 힌트로 맞히기
+    // 힌트 하나에 주어진 시간을 넘기면 그 기회(칸)는 날아감 → 칸을 다 쓰면 조건 판정
     const n = m.turn; App.missing = true;
-    DB.update(roomPath(), { [`pub/t/t${n}/hres`]: 'time' })
-      .then(() => { toast('⏰ 시간 초과 — 출제자 탈락! 지금까지 나온 힌트로 맞혀요'); return advance('hint'); })
+    const miss = (TT(n).miss || 0) + 1; const done = hintsOf(n).length + miss >= ST().maxHints;
+    const up = { [`pub/t/t${n}/miss`]: miss }; if (!done) up['meta/endsAt'] = DB.now() + ST().hintSec * 1000;
+    DB.update(roomPath(), up)
+      .then(() => { toast(done ? '⏰ 시간 초과 — 힌트 기회를 다 썼어요' : `⏰ 시간 초과 — 힌트 기회 1개가 날아갔어요 (남은 기회 ${ST().maxHints - hintsOf(n).length - miss}개)`); if (done) return advance('hint'); })
       .finally(() => { App.missing = false; });
   }
   else if (m.phase === 'guess' && !m.grading) {
@@ -1519,7 +1551,7 @@ const Stats = {
       }
       for (const id of ids) { const p = per[id]; PR.push([gid, d, N(id), PL[id].bot ? 'O' : '', PL[id].rank, PL[id].total, p.ok, p.s1, p.s2, p.s3, p.gp, p.qn, p.qp, p.blank]); }
     }
-    const HELP = [['항목', '뜻'], ['맞히기 점수', '1번째 시도에 맞히면 3점, 2번째 2점, 3번째 1점 (한 출제자에 기회 3번, 시도마다 답 1개)'], ['힌트 결과', `성공(95%) = 95% 이상 1개, 성공(90%×3) = 90% 이상 3개. 힌트 하나에 정해진 시간(기본 30초)을 넘기면 탈락(시간 초과), 최대 개수(기본 7)까지 못 채우면 탈락(7개 실패) → 출제자 0점, 나머지는 그때까지 나온 힌트로 맞히기`],
+    const HELP = [['항목', '뜻'], ['맞히기 점수', '1번째 시도에 맞히면 3점, 2번째 2점, 3번째 1점 (한 출제자에 기회 3번, 시도마다 답 1개)'], ['힌트 결과', `성공(95%) = 95% 이상 1개, 성공(90%×3) = 90% 이상 3개. 힌트 하나에 정해진 시간(기본 30초)을 넘기면 그 기회가 날아가고, 기회(기본 7번)를 다 쓰도록 못 채우면 탈락(7개 실패) → 출제자 0점, 나머지는 그때까지 나온 힌트로 맞히기`],
       ['출제 점수', '힌트에 성공했을 때만: 3 − (맞히는 친구들의 평균 점수) (소수점 둘째 자리까지, 0~3점). 모두 1번째에 맞히면 0점, 아무도 못 맞히면 3점']
       ['유사도(정답 제출)', '틀린 답과 히든 워드의 AI 유사도. 게임 중 그 학생 휴대폰에만 보여 다음 시도의 힌트가 됨'],
       ['첫 95% 힌트 번호', '그 차례에서 처음으로 95% 이상이 나온 힌트가 몇 번째 힌트였는지'], ['미끼 힌트', '유사도 50% 미만 힌트 수. 방송의 ‘우비-소설(5%)’처럼 일부러 헷갈리게 낸 힌트일 수 있음'],
@@ -1798,7 +1830,7 @@ function renderAiLab(msg) {
       <div class="row" style="gap:6px;flex-wrap:wrap;margin:4px 0 8px"><button class="btn ghost" data-a="labrand">🎲 목록에서 랜덤 8개</button><button class="btn ghost" data-a="labrel">★ 연관 단어 넣기</button><button class="btn ghost" data-a="labclr">지우기</button></div>
       <details style="margin-bottom:10px"${L.open ? ' open' : ''}><summary style="cursor:pointer;font-weight:800">게임 단어 목록 전체 (눌러서 추가)</summary><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${POOL.map(w => `<button class="btn ghost" style="padding:4px 10px;font-size:14px" data-a="labadd" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div><p class="tip" style="margin-top:6px">★ = 연관 단어 표가 있는 단어</p></details>
       <button class="btn big grape" data-a="labgo">점수 매기기</button>
-      <p class="err" id="labMsg">${esc(msg || '')}</p>
+      <p class="err" id="labMsg">${esc(msg || '')}</p>${(() => { const u = AI.usage(); return u.n ? `<p class="tip" style="margin-top:6px">오늘 이 기기 AI 호출 <b>${u.n}</b>회${u.lim ? ` · 한도 걸림 ${u.lim}회` : ''} (한국 시간 오후 4~5시에 초기화)</p>` : ''; })()}
     </section>
     ${L.rows.length ? `<section class="E-card"><h3 style="margin:0 0 8px">‘${esc(L.h)}’과(와)의 유사도 <small class="muted">${esc(L.model || '')}</small></h3>
       <div class="labl">${L.rows.slice().sort((a, b) => (b.s ?? -1) - (a.s ?? -1)).map(r => `<div class="labr ${r.s >= PASS ? 'top' : r.s >= PASS2 ? 'top2' : ''}"><b>${esc(r.w)}${r.noun === false ? ' <small style="color:var(--coral)">명사 아님</small>' : ''}</b><span class="sc">${r.err ? '오류' : pct(r.s)}</span>
@@ -1944,7 +1976,7 @@ function setupHTML() {
         <h3>② 시간과 점수</h3>
         <div class="su-grid">
           ${row('힌트 최대 개수', 'maxHints', st.maxHints + '개', `이 안에 ${PASS}% 1개나 ${PASS2}% ${PASS2N}개를 못 채우면 출제자 탈락`)}
-          ${row('힌트 하나 시간', 'hintSec', st.hintSec + '초', '넘기면 출제자 바로 탈락(0점)')}
+          ${row('힌트 하나 시간', 'hintSec', st.hintSec + '초', '넘기면 그 힌트 기회는 날아가요')}
           ${row('정답 입력 시간', 'guessSec', st.guessSec + '초')}
           ${row('봉투 고르는 시간', 'pickSec', st.pickSec + '초', '넘기면 무작위로 골라요')}
         </div>
@@ -1958,7 +1990,7 @@ function setupHTML() {
           <button data-a="aitest">연결 확인</button>
           ${App.demo ? '' : '<button data-a="trydemo" class="mint">🤖 이 키로 혼자 체험</button>'}
         </div>
-        <p class="su-note" id="aiMsg">${esc(App.aiMsg || '연결 확인을 누르면 ‘행복-사랑’ 점수를 시험으로 매겨 봐요. 키는 aistudio.google.com 에서 만들 수 있어요.')}</p>
+        <p class="su-note" id="aiMsg">${esc(App.aiMsg || '연결 확인을 누르면 ‘행복-사랑’ 점수를 시험으로 매겨 봐요. 키는 aistudio.google.com 에서 만들 수 있어요.')}</p>${(() => { const u = AI.usage(); return u.n ? `<p class="tip" style="margin-top:6px">오늘 이 기기 AI 호출 <b>${u.n}</b>회${u.lim ? ` · 한도 걸림 ${u.lim}회` : ''} (한국 시간 오후 4~5시에 초기화)</p>` : ''; })()}
       </section>
     </div>
     <footer class="T-ctrl"><button data-a="setupback">← 대기실로</button><span class="grow"></span><button class="primary" data-a="setupgo">이대로 시작 ▶</button></footer>`;
@@ -1972,7 +2004,7 @@ function lobbyHTML() {
       <section class="join">
         <div class="qrw">${window.QRCode ? '<div id="qr" class="qr"></div>' : ''}<div><div class="join-lbl">방 번호</div><div class="join-code">${esc(App.code)}</div></div></div>
         <div class="join-url">${esc(joinURL())}</div>
-        <div class="sumbox">출제 <b>${st.turns}차례</b> · 힌트 성공 <b>95%×1 또는 90%×3</b>(최대 ${st.maxHints}개·한 단어 ${st.hintSec}초, 넘기면 탈락) · 정답 ${st.guessSec}초<br>맞히기 기회 <b>3번</b>(3·2·1점) · 출제자는 성공하면 <b>3 − 친구들 평균 점수</b>, 탈락하면 0점</div>
+        <div class="sumbox">출제 <b>${st.turns}차례</b> · 힌트 성공 <b>95%×1 또는 90%×3</b>(기회 ${st.maxHints}번·한 번에 ${st.hintSec}초, 넘기면 기회 소멸) · 정답 ${st.guessSec}초<br>맞히기 기회 <b>3번</b>(3·2·1점) · 출제자는 성공하면 <b>3 − 친구들 평균 점수</b>, 탈락하면 0점</div>
         ${aiStatusHTML(false)}
       </section>
       <section class="roster ${n > 21 ? 'many' : ''}">${ids.map(id => pc(id, { kick: !App.demo })).join('') || '<p class="empty">아직 아무도 없어요. QR을 찍어 들어와 주세요.</p>'}</section>
@@ -2039,7 +2071,7 @@ function gameHTML() {
   } else if (ph === 'hint' || ph === 'guess' || ph === 'check') {
     const hs = hintsOf(n); const top = hs.reduce((b, h) => (!b || h.s > b.s ? h : b), null);
     let msg = '';
-    if (ph === 'hint') msg = `힌트 <em>${usedSlots(n)}</em> / ${set.maxHints}<br><small style="font-size:18px;color:var(--muted)">한 단어 ${set.hintSec}초 · 넘기면 탈락</small>`;
+    if (ph === 'hint') msg = `힌트 <em>${usedSlots(n)}</em> / ${set.maxHints}<br><small style="font-size:18px;color:var(--muted)">한 번에 ${set.hintSec}초 · 넘기면 기회 1개 소멸</small>`;
     else if (ph === 'guess') msg = `<em>${st}번째 맞히기</em> · ${stagePts(st)}점<br><small style="font-size:18px;color:var(--muted)">🙊 소리 내어 말하면 반칙</small>`;
     else msg = `${st}번째 정답 <em>${arr((T.okn || {})['s' + st]).length}</em>명`;
     let banner = '';
@@ -2191,7 +2223,7 @@ function qView(m) {
       <div style="margin-bottom:8px">${trackHTML(n, true)}</div>
       <div class="inrow"><input id="hintIn" maxlength="12" autocomplete="off" enterkeyhint="send" placeholder="${can ? '힌트 단어 (한글 명사)' : pend.length ? '채점 중…' : '힌트 끝'}" ${can ? '' : 'disabled'}><button class="btn grape" data-a="hintgo" ${can ? '' : 'disabled'}>내기</button></div>
       <div class="msg">${esc(lastErr)}</div>
-      <p class="tip">성공: <b>${PASS}% 이상 1개</b> 또는 <b>${PASS2}% 이상 ${PASS2N}개</b>. 한 단어에 <b>${set.hintSec}초</b> — <b>넘기면 바로 탈락(0점)!</b> ${set.maxHints}개 안에 못 채워도 탈락. 단어와 점수는 모두에게 바로 보여요.</p></section>
+      <p class="tip">성공: <b>${PASS}% 이상 1개</b> 또는 <b>${PASS2}% 이상 ${PASS2N}개</b>. 한 단어에 <b>${set.hintSec}초</b> — <b>넘기면 그 기회는 날아가요!</b> ${set.maxHints}개 안에 못 채워도 탈락. 단어와 점수는 모두에게 바로 보여요.</p></section>
       <section class="s-card"><h3>📋 지금까지 힌트</h3>${list}</section>
       <p class="rules-mini">🚫 히든 워드·히든 워드가 들어간 말·같은 힌트는 안 돼요 · 💡 성공하면 출제자 점수 = 3 − 친구들 평균 점수 · 🅱 길은 덜 뻔해서 친구들이 헷갈려요</p>`;
   }
