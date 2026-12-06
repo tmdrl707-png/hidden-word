@@ -590,7 +590,7 @@ body.demo{padding-top:48px}
      30초 안에 못 내면 그 힌트 기회는 날아감. 7번 기회 안에 조건을 못 채우면 출제자 0점 → 나머지는 나온 힌트로 맞히기
    - 나머지 전원이 휴대폰으로 정답 1개씩, 기회는 2번: 1번째 10점+빠르기 0~5 · 2번째 5점+빠르기 0~4 · n번째 차례는 ×n
      틀리면 내 답과 히든 워드의 유사도가 내 휴대폰에 떠서 다음 시도의 힌트가 됨
-   - 출제자: 힌트 성공 시 17 − (맞히는 친구들의 평균 점수), 2~17점 정수 · 실패 0점
+   - 출제자: 힌트 성공 시 맞히는 친구들의 평균 점수(반올림 정수, 못 맞힌 친구는 0점으로 포함) · 실패 0점
    - 차례가 끝나면 히든 워드와 모든 힌트·점수, 오답 모음 공개 (선생님이 비슷한 말을 정답으로 인정 가능)
    ===================================================================== */
 // Firebase 설정값 (기존 마피아 게임과 같은 프로젝트 · 데이터는 hiddenword/ 아래에만 저장)
@@ -618,12 +618,11 @@ const G_MAX = G_BASE[1] + G_SPD[1];                 // 15
 const stagePts = st => G_BASE[st] + G_SPD[st];      // 그 시도의 최고 점수
 const gPts = (st, frac) => G_BASE[st] + Math.round(G_SPD[st] * Math.max(0, Math.min(1, frac)));
 const ptsRange = st => `${G_BASE[st]}~${stagePts(st)}`;
-// 출제자 점수(정수): 힌트에 성공했을 때만 17 − 맞히는 친구들의 평균 점수 (2~17점)
-// 친구 최고 15점 + 성공 기본 2점 → 성공하면 맞히는 친구보다 기댓값이 조금 높음
-const Q_BASE = 2, Q_MAX = G_MAX + Q_BASE;
+// 출제자 점수(정수): 힌트에 성공했을 때만 맞히는 친구들의 평균 점수 (못 맞힌 친구는 0점으로 포함, 0~15점)
+const Q_MAX = G_MAX;
 // 차례 배수: n번째 차례 점수 ×n
 const multOf = n => Math.max(1, n | 0);
-const qScore = (pts, elig) => { if (!elig) return 0; const sum = Object.values(pts || {}).reduce((a, b) => a + (+b || 0), 0); return Math.max(Q_BASE, Math.min(Q_MAX, Math.round(Q_MAX - sum / elig))); };
+const qScore = (pts, elig) => { if (!elig) return 0; const sum = Object.values(pts || {}).reduce((a, b) => a + (+b || 0), 0); return Math.max(0, Math.min(Q_MAX, Math.round(sum / elig))); };
 
 /* ---------------- DB (Firebase 또는 로컬 테스트) ---------------- */
 const clean = v => (v === undefined ? null : JSON.parse(JSON.stringify(v)));
@@ -1069,7 +1068,7 @@ function MSCENES() {
       { t: 6.2, s: `성공 조건은 두 갈래: 🅰 <b>${PASS}% 이상 1개</b> 또는 🅱 <b>${PASS2}% 이상 ${PASS2N}개</b>` },
       { t: 9.0, a: '#p5c', fx: 'type' }, { t: 9.5, a: '#r5c', n: ['#r5c'], fx: 'pop', f: r => { r.querySelector('#cnt5').textContent = '3'; const a = r.querySelector('#t5a'); a.querySelector('b').textContent = '1/1'; a.classList.add('ok'); } },
       { t: 10.3, a: '#boom5', fx: 'thud', f: r => r.querySelector('#ring5').classList.add('stop') }, { t: 10.5, s: `${PASS}%가 나와서 <b>성공!</b> 이제 모두 맞히기` },
-      { t: 13.2, s: `🅱 ${PASS2}%대 ${PASS2N}개로 가면 덜 뻔해서 친구들이 헷갈려요 — <b>전략!</b>` },
+      { t: 13.2, s: `95% 단어가 안 떠오르면 🅱 ${PASS2}%대 ${PASS2N}개로 — <b>전략!</b>` },
       { t: 15.8, s: `<b>${st.hintSec}초</b> 넘기면 그 기회는 날아가고, <b>${st.maxHints}번</b> 안에 못 채우면 출제자 <b>0점</b>` }]
   };
   const ans = [['가', 12, '웃음', 92.3], ['나', 200, '행복'], ['다', 45, '기쁨', 98.1], ['라', 280, '행복'], ['마', 150, '사랑', 97.7], ['사', 90, '행복']];
@@ -1087,16 +1086,16 @@ function MSCENES() {
       { t: 11.6, c: ['#ph6', 'away'] }, { t: 11.9, a: '#s6_1', fx: 'pop', s: '1번째 <b>10점</b> + 빠르기 0~5점 · 2번째 <b>5점</b> + 빠르기 0~4점' }, { t: 12.4, a: '#s6_2', fx: 'pop' }, { t: 13.4, s: '같은 시도라도 <b>먼저 낸 사람</b>이 점수가 더 높아요' },
       { t: 15.6, a: '#lp6', s: '한 출제자에 기회는 <b>2번</b>, 시도마다 답은 <b>1개</b>' }]
   };
-  const cases7 = [['모두 바로 정답', '친구 평균 14점', 3], ['반쯤 헷갈림', '친구 평균 8점', 9], ['아무도 못 맞힘', '친구 평균 0점', 17]];
+  const cases7 = [['모두 바로 정답', '친구 평균 14점', 14], ['반쯤 헷갈림', '친구 평균 8점', 8], ['아무도 못 맞힘', '친구 평균 0점', 0]];
   const S7 = {
     name: '출제자 점수', dur: 19,
     html: `<div class="mv-h" id="t7h" data-in="up">출제자의 점수는?</div>
-      <div class="qc7 f7" id="qc7" data-in="pop">출제자 = <b>17</b> − 맞히는 친구들의 평균 점수</div>
+      <div class="qc7 f7" id="qc7" data-in="pop">출제자 = 맞히는 친구들의 <b>평균</b> 점수</div>
       <div class="tri7" style="top:340px">${cases7.map(([t, a, p], i) => `<div class="t7" id="t7_${i}" data-in="up" style="height:230px;padding-top:40px"><b style="font-size:34px">${t}</b><small>${a}</small><span class="p7" id="p7_${i}" data-in="pop">+${p}</span></div>`).join('')}</div>`,
-    cues: [{ t: 0.1, a: '#t7h' }, { t: 0.4, a: '#qc7', s: '출제자 점수 = <b>17 − 친구들 평균 점수</b> (최소 2점, 최고 17점)' },
-      { t: 3.0, a: '#t7_0', fx: 'pop' }, { t: 3.6, a: '#p7_0', fx: 'thud', s: '모두 1번째에 빨리 맞히면 → 출제자 <b>3점</b>' },
-      { t: 6.0, a: '#t7_1', fx: 'pop' }, { t: 6.6, a: '#p7_1', fx: 'ding', s: '반쯤 헷갈리면 → 출제자 <b>9점</b> 안팎' },
-      { t: 9.0, a: '#t7_2', fx: 'pop' }, { t: 9.6, a: '#p7_2', fx: 'tada', s: '아무도 못 맞히면 → 출제자 <b>17점</b>' },
+    cues: [{ t: 0.1, a: '#t7h' }, { t: 0.4, a: '#qc7', s: '출제자 점수 = <b>친구들 평균 점수</b> (못 맞힌 친구는 0점으로 계산)' },
+      { t: 3.0, a: '#t7_0', fx: 'pop' }, { t: 3.6, a: '#p7_0', fx: 'thud', s: '모두 1번째에 빨리 맞히면 → 출제자도 <b>14점</b>' },
+      { t: 6.0, a: '#t7_1', fx: 'pop' }, { t: 6.6, a: '#p7_1', fx: 'ding', s: '반쯤 헷갈리면 → 출제자 <b>8점</b> 안팎' },
+      { t: 9.0, a: '#t7_2', fx: 'pop' }, { t: 9.6, a: '#p7_2', fx: 'tada', s: '아무도 못 맞히면 → 출제자도 <b>0점</b> — 잘 맞히게 힌트를 내야 해요!' },
       { t: 12.6, s: `단, 힌트에 <b>성공</b>했을 때만! ${st.maxHints}번 안에 못 채우면 <b>0점</b> 😏` }, { t: 15.2, s: '그리고 <b>차례 배수</b>! n번째 차례는 모든 점수 <b>×n</b> — 뒤로 갈수록 역전 가능!' }]
   };
   const S8 = {
@@ -1565,7 +1564,7 @@ const Stats = {
       for (const id of ids) { const p = per[id]; PR.push([gid, d, N(id), PL[id].bot ? 'O' : '', PL[id].rank, PL[id].total, p.ok, p.s1, p.s2, p.gp, p.qn, p.qp, p.blank]); }
     }
     const HELP = [['항목', '뜻'], ['맞히기 점수', '1번째 시도에 맞히면 10점 + 빠르기 0~5점, 2번째 5점 + 빠르기 0~4점 (한 출제자에 기회 2번, 시도마다 답 1개). 차례 배수: n번째 차례 점수 ×n'], ['힌트 결과', `성공(95%) = 95% 이상 1개, 성공(90%×3) = 90% 이상 3개. 힌트 하나에 정해진 시간(기본 30초)을 넘기면 그 기회가 날아가고, 기회(기본 7번)를 다 쓰도록 못 채우면 탈락(7개 실패) → 출제자 0점, 나머지는 그때까지 나온 힌트로 맞히기`],
-      ['출제 점수', '힌트에 성공했을 때만: 17 − (맞히는 친구들의 평균 점수), 2~17점. 차례 배수(×n) 반영 전 점수. 실패하면 0점']
+      ['출제 점수', '힌트에 성공했을 때만: 맞히는 친구들의 평균 점수(못 맞힌 친구는 0점, 반올림 정수). 차례 배수(×n) 반영 전 점수. 실패하면 0점']
       ['유사도(정답 제출)', '틀린 답과 히든 워드의 AI 유사도. 게임 중 그 학생 휴대폰에만 보여 다음 시도의 힌트가 됨'],
       ['첫 95% 힌트 번호', '그 차례에서 처음으로 95% 이상이 나온 힌트가 몇 번째 힌트였는지'], ['미끼 힌트', '유사도 50% 미만 힌트 수. 방송의 ‘우비-소설(5%)’처럼 일부러 헷갈리게 낸 힌트일 수 있음'],
       ['최고 힌트', '그 차례에서 가장 높은 점수를 받은 힌트'], ['자동 선택', '출제자가 시간 안에 고르지 않아 봉투에서 무작위로 고른 경우'], ['못 낸 답', '답을 낼 수 있었던 차에 아무것도 내지 않은 횟수'], ['인정한 다른 답', '선생님이 히든 워드와 같은 말로 인정한 답']];
@@ -2017,7 +2016,7 @@ function lobbyHTML() {
       <section class="join">
         <div class="qrw">${window.QRCode ? '<div id="qr" class="qr"></div>' : ''}<div><div class="join-lbl">방 번호</div><div class="join-code">${esc(App.code)}</div></div></div>
         <div class="join-url">${esc(joinURL())}</div>
-        <div class="sumbox">출제 <b>${st.turns}차례</b> · 힌트 성공 <b>95%×1 또는 90%×3</b>(기회 ${st.maxHints}번·한 번에 ${st.hintSec}초, 넘기면 기회 소멸) · 정답 ${st.guessSec}초<br>맞히기 기회 <b>2번</b>(1번째 10~15점 · 2번째 5~9점, 빨리 낼수록 높음) · 출제자는 성공하면 <b>17 − 친구들 평균 점수</b> · <b>n번째 차례 ×n</b></div>
+        <div class="sumbox">출제 <b>${st.turns}차례</b> · 힌트 성공 <b>95%×1 또는 90%×3</b>(기회 ${st.maxHints}번·한 번에 ${st.hintSec}초, 넘기면 기회 소멸) · 정답 ${st.guessSec}초<br>맞히기 기회 <b>2번</b>(1번째 10~15점 · 2번째 5~9점, 빨리 낼수록 높음) · 출제자는 성공하면 <b>친구들 평균 점수</b> · <b>n번째 차례 ×n</b></div>
         ${aiStatusHTML(false)}
       </section>
       <section class="roster ${n > 21 ? 'many' : ''}">${ids.map(id => pc(id, { kick: !App.demo })).join('') || '<p class="empty">아직 아무도 없어요. QR을 찍어 들어와 주세요.</p>'}</section>
@@ -2066,7 +2065,7 @@ function triesHTML(n) {
     const okn = done ? ck['s' + a] : 0; const qplus = false;
     return `<div class="try ${cur ? 'on' : ''} ${done ? 'done' : ''}"><div class="tn">${a}번째<small>맞히면 ${ptsRange(a)}점</small></div>
       <div class="tr">${done ? (okn ? `정답 <b>${okn}</b>명` : `<span class="nob">아무도 못 맞힘</span>${qplus ? '<small>출제자 +1</small>' : ''}`) : cur ? (m.phase === 'check' ? '채점 중…' : '<span class="now">지금!</span>') : '<span class="muted">-</span>'}</div></div>`;
-  }).join('')}${qFail(n) ? `<div class="qnow fail">출제자 <b>탈락</b><small>${TT(n).hres === 'time' ? '시간 초과' : '힌트 조건 실패'} · 이번 차례 0점</small></div>` : `<div class="qnow">출제자 점수 <b>+${qNow(n)}</b><small>17 − 친구들 평균 점수 (지금 기준) · ×${multOf(n)}</small></div>`}</div>`;
+  }).join('')}${qFail(n) ? `<div class="qnow fail">출제자 <b>탈락</b><small>${TT(n).hres === 'time' ? '시간 초과' : '힌트 조건 실패'} · 이번 차례 0점</small></div>` : `<div class="qnow">출제자 점수 <b>+${qNow(n)}</b><small>친구들 평균 점수 (지금 기준) · ×${multOf(n)}</small></div>`}</div>`;
 }
 function gameHTML() {
   const m = S.meta, n = m.turn || 0, st = m.st || 0, ph = m.phase, set = ST(); const T = TT(n); const q = T.q; const now = DB.now();
@@ -2101,12 +2100,12 @@ function gameHTML() {
     stage = qbar(msg) + `<div class="hb2">${hintBoardHTML(n)}${triesHTML(n)}</div>` + banner;
   } else if (ph === 'reveal') {
     const f = T.fin || {}; const all = arr(f.all).slice().sort((a, b) => b.s - a.s || a.i - b.i); const set = ST();
-    const why = f.hres === 'time' ? '힌트 시간 초과로 탈락' : f.hres === 'fail' ? `힌트 ${set.maxHints}개 안에 조건을 못 채워 탈락` : `${f.hres === 'b' ? `${PASS2}%×${PASS2N} 성공` : `${PASS}% 성공`} · 17 − 친구 평균 ${f.elig ? (Object.values(f.pts || {}).reduce((a, x) => a + x, 0) / f.elig).toFixed(1) : 0}점`;
+    const why = f.hres === 'time' ? '힌트 시간 초과로 탈락' : f.hres === 'fail' ? `힌트 ${set.maxHints}개 안에 조건을 못 채워 탈락` : `${f.hres === 'b' ? `${PASS2}%×${PASS2N} 성공` : `${PASS}% 성공`} · 친구 평균 ${f.elig ? (Object.values(f.pts || {}).reduce((a, x) => a + x, 0) / f.elig).toFixed(1) : 0}점`;
     stage = `<div class="rv-top"><div class="rv-card pop"><small>${esc(realNm(q))}의 히든 워드</small><b>${esc(f.word || '?')}</b></div>
         <div class="rv-res">${f.elig || 0}명 중 <b>${f.n || 0}명</b> 정답 ${f.auto ? '<small class="muted">(시간이 지나 자동으로 고른 단어)</small>' : ''}<br>
         <span class="bonus ${f.bonus ? '' : 'zero'}">출제자 ${esc(realNm(q))} ${ptx(n, f.bonus)}</span> <small class="muted">${why}</small></div></div>
       <div class="rvcols two"><div class="rvc"><h4>힌트 ${all.length}개 <small>높은 점수부터</small></h4>${all.length ? all.map(h => `<div class="rvh ${h.s >= PASS ? 'top' : h.s >= PASS2 ? 'top2' : ''}"><span>${h.i}. ${esc(h.w)}</span><span>${pct(h.s)}</span></div>`).join('') : '<p class="muted">-</p>'}</div>
-        <div class="rvc"><h4>틀린 답과 유사도 <small>같은 뜻이면 눌러서 정답 인정</small></h4><div class="wl">${arr(f.acc).map(w => `<button class="acc" disabled>✅ ${esc(w)}</button>`).join('')}${arr(f.wrong).slice(0, 20).map(x => `<button data-a="accept" data-v="${esc(x.w)}">${esc(x.w)} <small>${x.s != null ? pct(x.s) : ''}${x.c > 1 ? ' ×' + x.c : ''}</small></button>`).join('') || (arr(f.acc).length ? '' : '<p class="muted">틀린 답이 없어요</p>')}</div></div></div>`;
+        <div class="rvc"><h4>틀린 답 <small>학생에게는 자기 답만 보여요</small></h4>${App.showWrong === n ? `<div class="wl">${arr(f.acc).map(w => `<button class="acc" disabled>✅ ${esc(w)}</button>`).join('')}${arr(f.wrong).slice(0, 20).map(x => `<button data-a="accept" data-v="${esc(x.w)}">${esc(x.w)} <small>${x.s != null ? pct(x.s) : ''}${x.c > 1 ? ' ×' + x.c : ''}</small></button>`).join('') || (arr(f.acc).length ? '' : '<p class="muted">틀린 답이 없어요</p>')}</div><button class="btn ghost" data-a="wrongtgl" style="margin-top:8px">🙈 틀린 답 가리기</button>` : `<p class="muted" style="margin:6px 0 10px">틀린 답 ${arr(f.wrong).length}가지 · 칠판에 비치지 않게 가려 두었어요.<br>비슷한 말을 정답으로 인정하려면 열어 주세요.</p><button class="btn ghost" data-a="wrongtgl">👁 틀린 답 보기 (선생님)</button>`}</div></div>`;
   } else if (ph === 'end') {
     const e = (S.pub && S.pub.end) || {}; const order = arr(e.order); const rank = e.rank || {}; const aw = e.aw || {};
     const p3 = order.slice(0, 3); const hts = [130, 95, 70]; const pos = [1, 0, 2];
@@ -2240,12 +2239,12 @@ function qView(m) {
       <div class="msg">${esc(lastErr)}</div>
       <p class="tip">성공: <b>${PASS}% 이상 1개</b> 또는 <b>${PASS2}% 이상 ${PASS2N}개</b>. 한 단어에 <b>${set.hintSec}초</b> — <b>넘기면 그 기회는 날아가요!</b> ${set.maxHints}번 안에 못 채우면 0점. 단어와 점수는 모두에게 바로 보여요.</p></section>
       <section class="s-card"><h3>📋 지금까지 힌트</h3>${list}</section>
-      <p class="rules-mini">🚫 히든 워드·히든 워드가 들어간 말·같은 힌트는 안 돼요 · 💡 성공하면 출제자 점수 = 17 − 친구들 평균 점수 (×차례 배수) · 🅱 길은 덜 뻔해서 친구들이 헷갈려요</p>`;
+      <p class="rules-mini">🚫 히든 워드·히든 워드가 들어간 말·같은 힌트는 안 돼요 · 💡 성공하면 출제자 점수 = 친구들 평균 점수 (×차례 배수) · 친구들이 잘 맞힐수록 나도 높아요 · 🅱 길은 95% 단어가 안 떠오를 때 쓰는 길</p>`;
   }
   if (m.phase === 'guess' || m.phase === 'check') {
     const okl = arr((T.okn || {})['s' + st]);
     return `${head}<section class="s-card" style="text-align:center">${m.phase === 'guess' ? `<div class="watch" style="padding:6px"><div class="e">👀</div><h2>친구들이 ${st}번째로 맞히는 중…</h2></div>` : m.grading ? '<div class="watch" style="padding:6px"><h2>채점 중…</h2></div>' : `<div class="bigscore">${okl.length}명<small>${st}번째에 맞힌 친구</small></div>`}
-      <p>${qFail(n) ? `<b style="color:var(--coral)">${T.hres === 'time' ? '시간 초과로 탈락' : '힌트 조건 실패로 탈락'} — 이번 차례 0점</b>` : `지금 기준 내 점수 <b>${ptx(n, qNow(n))}</b> <small class="muted">(17 − 친구들 평균 점수)</small>`}</p></section>
+      <p>${qFail(n) ? `<b style="color:var(--coral)">${T.hres === 'time' ? '시간 초과로 탈락' : '힌트 조건 실패로 탈락'} — 이번 차례 0점</b>` : `지금 기준 내 점수 <b>${ptx(n, qNow(n))}</b> <small class="muted">(친구들 평균 점수)</small>`}</p></section>
       <section class="s-card"><h3>📋 내 힌트</h3>${list}</section>`;
   }
   if (m.phase === 'reveal') {
@@ -2379,6 +2378,7 @@ async function onAction(a, el) {
     if (a === 'reqno') return DB.update(roomPath('req/' + id), { no: true });
     if (a === 'undo') return undoStep();
     if (a === 'addtime') { if (!['hint', 'guess'].includes(m.phase)) return; return DB.update(roomPath('meta'), { endsAt: Math.max(m.endsAt || 0, DB.now()) + 30000 }); }
+    if (a === 'wrongtgl') { App.showWrong = App.showWrong === m.turn ? 0 : m.turn; return rerender(); }
     if (a === 'setq') {
       const id = el.value; if (m.phase !== 'pick' || !id) return; const n = m.turn, q = TT(n).q; if (id === q) return;
       if (!App.demo && !(await ask(`출제자를 ${realNm(q)} 대신 ${realNm(id)}(으)로 바꿀까요?`))) { el.value = ''; return; }

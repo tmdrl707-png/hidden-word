@@ -690,7 +690,7 @@ function MSCENES() {
       { t: 6.2, s: `성공 조건은 두 갈래: 🅰 <b>${PASS}% 이상 1개</b> 또는 🅱 <b>${PASS2}% 이상 ${PASS2N}개</b>` },
       { t: 9.0, a: '#p5c', fx: 'type' }, { t: 9.5, a: '#r5c', n: ['#r5c'], fx: 'pop', f: r => { r.querySelector('#cnt5').textContent = '3'; const a = r.querySelector('#t5a'); a.querySelector('b').textContent = '1/1'; a.classList.add('ok'); } },
       { t: 10.3, a: '#boom5', fx: 'thud', f: r => r.querySelector('#ring5').classList.add('stop') }, { t: 10.5, s: `${PASS}%가 나와서 <b>성공!</b> 이제 모두 맞히기` },
-      { t: 13.2, s: `🅱 ${PASS2}%대 ${PASS2N}개로 가면 덜 뻔해서 친구들이 헷갈려요 — <b>전략!</b>` },
+      { t: 13.2, s: `95% 단어가 안 떠오르면 🅱 ${PASS2}%대 ${PASS2N}개로 — <b>전략!</b>` },
       { t: 15.8, s: `<b>${st.hintSec}초</b> 넘기면 그 기회는 날아가고, <b>${st.maxHints}번</b> 안에 못 채우면 출제자 <b>0점</b>` }]
   };
   const ans = [['가', 12, '웃음', 92.3], ['나', 200, '행복'], ['다', 45, '기쁨', 98.1], ['라', 280, '행복'], ['마', 150, '사랑', 97.7], ['사', 90, '행복']];
@@ -708,16 +708,16 @@ function MSCENES() {
       { t: 11.6, c: ['#ph6', 'away'] }, { t: 11.9, a: '#s6_1', fx: 'pop', s: '1번째 <b>10점</b> + 빠르기 0~5점 · 2번째 <b>5점</b> + 빠르기 0~4점' }, { t: 12.4, a: '#s6_2', fx: 'pop' }, { t: 13.4, s: '같은 시도라도 <b>먼저 낸 사람</b>이 점수가 더 높아요' },
       { t: 15.6, a: '#lp6', s: '한 출제자에 기회는 <b>2번</b>, 시도마다 답은 <b>1개</b>' }]
   };
-  const cases7 = [['모두 바로 정답', '친구 평균 14점', 3], ['반쯤 헷갈림', '친구 평균 8점', 9], ['아무도 못 맞힘', '친구 평균 0점', 17]];
+  const cases7 = [['모두 바로 정답', '친구 평균 14점', 14], ['반쯤 헷갈림', '친구 평균 8점', 8], ['아무도 못 맞힘', '친구 평균 0점', 0]];
   const S7 = {
     name: '출제자 점수', dur: 19,
     html: `<div class="mv-h" id="t7h" data-in="up">출제자의 점수는?</div>
-      <div class="qc7 f7" id="qc7" data-in="pop">출제자 = <b>17</b> − 맞히는 친구들의 평균 점수</div>
+      <div class="qc7 f7" id="qc7" data-in="pop">출제자 = 맞히는 친구들의 <b>평균</b> 점수</div>
       <div class="tri7" style="top:340px">${cases7.map(([t, a, p], i) => `<div class="t7" id="t7_${i}" data-in="up" style="height:230px;padding-top:40px"><b style="font-size:34px">${t}</b><small>${a}</small><span class="p7" id="p7_${i}" data-in="pop">+${p}</span></div>`).join('')}</div>`,
-    cues: [{ t: 0.1, a: '#t7h' }, { t: 0.4, a: '#qc7', s: '출제자 점수 = <b>17 − 친구들 평균 점수</b> (최소 2점, 최고 17점)' },
-      { t: 3.0, a: '#t7_0', fx: 'pop' }, { t: 3.6, a: '#p7_0', fx: 'thud', s: '모두 1번째에 빨리 맞히면 → 출제자 <b>3점</b>' },
-      { t: 6.0, a: '#t7_1', fx: 'pop' }, { t: 6.6, a: '#p7_1', fx: 'ding', s: '반쯤 헷갈리면 → 출제자 <b>9점</b> 안팎' },
-      { t: 9.0, a: '#t7_2', fx: 'pop' }, { t: 9.6, a: '#p7_2', fx: 'tada', s: '아무도 못 맞히면 → 출제자 <b>17점</b>' },
+    cues: [{ t: 0.1, a: '#t7h' }, { t: 0.4, a: '#qc7', s: '출제자 점수 = <b>친구들 평균 점수</b> (못 맞힌 친구는 0점으로 계산)' },
+      { t: 3.0, a: '#t7_0', fx: 'pop' }, { t: 3.6, a: '#p7_0', fx: 'thud', s: '모두 1번째에 빨리 맞히면 → 출제자도 <b>14점</b>' },
+      { t: 6.0, a: '#t7_1', fx: 'pop' }, { t: 6.6, a: '#p7_1', fx: 'ding', s: '반쯤 헷갈리면 → 출제자 <b>8점</b> 안팎' },
+      { t: 9.0, a: '#t7_2', fx: 'pop' }, { t: 9.6, a: '#p7_2', fx: 'tada', s: '아무도 못 맞히면 → 출제자도 <b>0점</b> — 잘 맞히게 힌트를 내야 해요!' },
       { t: 12.6, s: `단, 힌트에 <b>성공</b>했을 때만! ${st.maxHints}번 안에 못 채우면 <b>0점</b> 😏` }, { t: 15.2, s: '그리고 <b>차례 배수</b>! n번째 차례는 모든 점수 <b>×n</b> — 뒤로 갈수록 역전 가능!' }]
   };
   const S8 = {
