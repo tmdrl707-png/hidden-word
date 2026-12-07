@@ -268,6 +268,8 @@ body.tv{overflow:hidden}
 .brow .t{font-family:var(--fd);font-weight:400;font-size:24px}
 .brow.top1{background:#FFF0C7}
 .brow.q{outline:3px solid var(--grape)}
+.rankall{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}.rankall .brow{font-size:24px}.rankall .board.dense .brow{font-size:19px}
+.rmv{font-size:.7em;margin-left:6px;font-weight:900;color:var(--muted)}.rmv.up{color:#16a34a}.rmv.dn{color:#e11d48}.gn{font-family:var(--fb);font-size:.6em;color:#16a34a;margin-right:8px;font-weight:900}
 .board.dense{gap:3px}.board.dense .brow{font-size:17px;padding:1px 8px;line-height:1.25} .board.dense .brow .t{font-size:20px}.board.dense .brow .r{font-size:19px}
 .side-note{font-size:16px;color:var(--muted);font-weight:700}
 .lobby{display:grid;grid-template-columns:600px 1fr;min-height:0}
@@ -581,7 +583,7 @@ body.demo{padding-top:48px}
 const PASS = 95, PASS2 = 90, PASS2N = 3; const S = {};
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = s => (Math.round((+s || 0) * 10) / 10).toFixed(1) + '%';
-function defaultSettings() { return { turns: 15, maxHints: 7, hintSec: 30, guessSec: 60, pickSec: 40 }; }
+function defaultSettings() { return { turns: 99, maxHints: 7, hintSec: 30, guessSec: 60, pickSec: 40 }; }
 const fmtSec = s => (s >= 60 ? (s % 60 ? `${Math.floor(s / 60)}분 ${s % 60}초` : `${s / 60}분`) : s + '초');
 const ST = () => defaultSettings();
 const hueOf = id => 0; const realNm = id => '?';
@@ -639,7 +641,7 @@ function MSCENES() {
     html: `<div class="mv-h" id="t2h" data-in="up">이번 <em>출제자</em>는 누구?</div>
       <div class="kids">${kids.map(([c, h], i) => `<div class="kid" id="k${i}" data-in="up" style="animation-delay:${i * 0.07}s">${mAv(c, h, { q: i === 5 })}</div>`).join('')}<div class="spot" id="spot"></div></div>
       <div class="mv-badge" id="t2b" data-in="pop">🎯 출제자 1명 · 나머지는 모두 <b>맞히는 사람</b></div>`,
-    cues: [{ t: 0.1, a: '#t2h' }, { t: 0.3, a: '.kid', s: `차례마다 (모두 <b>${st.turns}차례</b>)` }, { t: 1.2, s: '<b>무작위로 1명</b>이 출제자로 뽑혀요' },
+    cues: [{ t: 0.1, a: '#t2h' }, { t: 0.3, a: '.kid', s: '차례마다 (선생님이 끝낼 때까지)' }, { t: 1.2, s: '<b>무작위로 1명</b>이 출제자로 뽑혀요' },
       ...Array.from({ length: 12 }, (_, i) => ({ t: 1.3 + i * 0.22, f: r => { const sp = r.querySelector('#spot'); sp.style.left = (((i % 8) * 170) + 6) + 'px'; sp.classList.add('on'); }, fx: 'tick' })),
       { t: 1.3 + 12 * 0.22, f: r => { r.querySelector('#spot').style.left = (5 * 170 + 6) + 'px'; } },
       { t: 4.3, c: ['#k5', 'chosen'], fx: 'ding' }, { t: 4.4, s: '출제자 말고 나머지는 모두 <b>맞히는 사람!</b>' }, { t: 5.6, a: '#t2b' }, { t: 7.0, s: '한 번 뽑힌 친구는 다시 뽑히지 않아요' }]
