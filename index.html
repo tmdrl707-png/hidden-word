@@ -842,12 +842,17 @@ r) 관계적 구조: 동의어·유의어, 상위어·하위어, 반의어, 부�
   async call(text, cfg, ms) {
     const c = cfg || this.get(); if (!c.key || !c.model) throw new Error('AI 키가 없어요');
     const body = JSON.stringify({ contents: [{ role: 'user', parts: [{ text }] }], generationConfig: { responseMimeType: 'application/json' } });
-    const tried = []; let model = c.model, waited = false;
+    const tried = []; let model = c.model, waited = false, slow = false;
     for (let k = 0; k < 6; k++) {
       tried.push(model);
       const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), ms);
       let r, j;
       try { r = await fetch(`${this.base}models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(c.key)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: ctl.signal }); j = await r.json().catch(() => ({})); }
+      catch (e) {
+        // 응답이 늦거나 네트워크가 잠깐 끊김 → 한 번 더 시도
+        if (!slow) { slow = true; tried.pop(); if (typeof toast === 'function') toast('AI 응답이 늦어서 한 번 더 시도해요'); continue; }
+        throw new Error('AI 응답이 너무 늦거나 끊겼어요. 잠시 뒤 다시 해 보세요');
+      }
       finally { clearTimeout(to); }
       this.bump('n');
       if (r.ok) {
